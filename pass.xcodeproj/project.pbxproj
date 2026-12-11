@@ -234,6 +234,8 @@
 		C0DE00000000000000000006 /* GPGMultiRecipientTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000005 /* GPGMultiRecipientTest.swift */; };
 		C0DE00000000000000000008 /* SSHKeyGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000007 /* SSHKeyGenerator.swift */; };
 		C0DE0000000000000000000A /* SSHKeyGeneratorTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000009 /* SSHKeyGeneratorTest.swift */; };
+		C0DE0000000000000000000C /* StorePublicKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000B /* StorePublicKeys.swift */; };
+		C0DE0000000000000000000E /* StorePublicKeysTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000D /* StorePublicKeysTest.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -548,6 +550,8 @@
 		C0DE00000000000000000005 /* GPGMultiRecipientTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPGMultiRecipientTest.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000007 /* SSHKeyGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGenerator.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000009 /* SSHKeyGeneratorTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGeneratorTest.swift; sourceTree = "<group>"; };
+		C0DE0000000000000000000B /* StorePublicKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeys.swift; sourceTree = "<group>"; };
+		C0DE0000000000000000000D /* StorePublicKeysTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeysTest.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -700,6 +704,7 @@
 				A2AA934522DE3A8000D79A00 /* PGPAgentTest.swift */,
 				C0DE00000000000000000005 /* GPGMultiRecipientTest.swift */,
 				C0DE00000000000000000009 /* SSHKeyGeneratorTest.swift */,
+				C0DE0000000000000000000D /* StorePublicKeysTest.swift */,
 			);
 			path = Crypto;
 			sourceTree = "<group>";
@@ -786,6 +791,7 @@
 				C0DE00000000000000000003 /* OpenPGPKeyPackets.swift */,
 				C0DE00000000000000000001 /* GPGRecipients.swift */,
 				C0DE00000000000000000007 /* SSHKeyGenerator.swift */,
+				C0DE0000000000000000000B /* StorePublicKeys.swift */,
 				30CCA91523258C380048CA51 /* PGPInterface.swift */,
 			);
 			path = Crypto;
@@ -1650,6 +1656,7 @@
 				A2AA934422DE30DD00D79A00 /* PGPAgent.swift in Sources */,
 				C0DE00000000000000000004 /* OpenPGPKeyPackets.swift in Sources */,
 				C0DE00000000000000000008 /* SSHKeyGenerator.swift in Sources */,
+				C0DE0000000000000000000C /* StorePublicKeys.swift in Sources */,
 				C0DE00000000000000000002 /* GPGRecipients.swift in Sources */,
 				30697C3B21F63C990064FCAC /* String+Localization.swift in Sources */,
 				302E85612125ECC70031BA64 /* Parser.swift in Sources */,
@@ -1700,6 +1707,7 @@
 				A2AA934622DE3A8000D79A00 /* PGPAgentTest.swift in Sources */,
 				C0DE00000000000000000006 /* GPGMultiRecipientTest.swift in Sources */,
 				C0DE0000000000000000000A /* SSHKeyGeneratorTest.swift in Sources */,
+				C0DE0000000000000000000E /* StorePublicKeysTest.swift in Sources */,
 				8A4716692F5EF56900C7A64D /* AppKeychainTest.swift in Sources */,
 				30695E2524FAEF2600C9D46E /* GitCredentialTest.swift in Sources */,
 				30BAC8C622E3BAAF00438475 /* TestBase.swift in Sources */,
