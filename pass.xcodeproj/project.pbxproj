@@ -231,6 +231,7 @@
 		DCFB77A91E502FF6008DE471 /* PasswordEditorTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCFB77A81E502FF6008DE471 /* PasswordEditorTableViewController.swift */; };
 		C0DE00000000000000000002 /* GPGRecipients.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000001 /* GPGRecipients.swift */; };
 		C0DE00000000000000000004 /* OpenPGPKeyPackets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000003 /* OpenPGPKeyPackets.swift */; };
+		C0DE00000000000000000006 /* GPGMultiRecipientTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000005 /* GPGMultiRecipientTest.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -542,6 +543,7 @@
 		DCFB77A81E502FF6008DE471 /* PasswordEditorTableViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasswordEditorTableViewController.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000001 /* GPGRecipients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPGRecipients.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000003 /* OpenPGPKeyPackets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenPGPKeyPackets.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000005 /* GPGMultiRecipientTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPGMultiRecipientTest.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -692,6 +694,7 @@
 			children = (
 				30A86F94230F237000F821A4 /* CryptoFrameworkTest.swift */,
 				A2AA934522DE3A8000D79A00 /* PGPAgentTest.swift */,
+				C0DE00000000000000000005 /* GPGMultiRecipientTest.swift */,
 			);
 			path = Crypto;
 			sourceTree = "<group>";
@@ -1688,6 +1691,7 @@
 				A2699ACF24027D9500F36323 /* PasswordTableEntryTest.swift in Sources */,
 				30FD2F78214D9E0E005E0A92 /* ParserTest.swift in Sources */,
 				A2AA934622DE3A8000D79A00 /* PGPAgentTest.swift in Sources */,
+				C0DE00000000000000000006 /* GPGMultiRecipientTest.swift in Sources */,
 				8A4716692F5EF56900C7A64D /* AppKeychainTest.swift in Sources */,
 				30695E2524FAEF2600C9D46E /* GitCredentialTest.swift in Sources */,
 				30BAC8C622E3BAAF00438475 /* TestBase.swift in Sources */,
