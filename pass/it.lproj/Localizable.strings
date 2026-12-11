@@ -346,3 +346,14 @@ per ottenere la sottochiave pubblica e quella privata di criptazione in questo f
   $ gpg --show-keys subkey
 
 Infine, copiarla in una posizione a cui File abbia accesso.";
+
+// SSH key generated on the device
+"GenerateSshKeyOnDevice"      = "Genera chiave SSH su questo iPhone";
+"ShareSshPublicKey"           = "Condividi chiave pubblica";
+"CopySshPublicKey"            = "Copia chiave pubblica";
+"SshPublicKeyCopied"          = "Chiave pubblica copiata";
+"ReplaceSshKey?"              = "Sostituire la chiave SSH?";
+"ReplaceSshKeyExplanation."   = "La chiave SSH attuale verrà eliminata e ne verrà generata una nuova su questo iPhone. I server che conoscono solo la vecchia chiave pubblica rifiuteranno quella nuova finché non la aggiungi.";
+"Replace"                     = "Sostituisci";
+"SshKeyGenerated"             = "Chiave SSH generata";
+"SshKeyGeneratedExplanation." = "La chiave privata resta su questo iPhone. Aggiungi questa chiave pubblica al tuo server git:\n\n%@";

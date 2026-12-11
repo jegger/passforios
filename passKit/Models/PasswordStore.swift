@@ -439,6 +439,7 @@ public class PasswordStore {
         Defaults.remove(\.gitSSHPrivateKeyArmor)
         Defaults.remove(\.gitSSHPrivateKeyURL)
         AppKeychain.shared.removeContent(for: SSHKey.PRIVATE.getKeychainKey())
+        AppKeychain.shared.removeContent(for: SSHKeyGenerator.publicKeyKeychainKey)
         gitSSHPrivateKeyPassphrase = nil
     }
 }

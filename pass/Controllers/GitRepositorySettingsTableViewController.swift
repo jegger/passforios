@@ -236,7 +236,8 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
             UIAlertAction(title: "No".localize(), style: .default) { _ in
                 Defaults.isRememberGitCredentialPassphraseOn = false
                 self.passwordStore.gitPassword = nil
-                self.passwordStore.gitSSHPrivateKeyPassphrase = nil
+                // A key generated on this iPhone has no passphrase; keep the empty one so git never asks.
+                self.passwordStore.gitSSHPrivateKeyPassphrase = Defaults.gitSSHKeySource == .generated ? "" : nil
                 self.performSegue(withIdentifier: "saveGitServerSettingSegue", sender: self)
             }
         )
@@ -267,6 +268,7 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
                     SVProgressHUD.showSuccess(withStatus: "Imported".localize())
                     SVProgressHUD.dismiss(withDelay: 1)
                     Defaults.gitSSHKeySource = type(of: keyImporter).keySource
+                    self.keychain.removeContent(for: SSHKeyGenerator.publicKeyKeychainKey)
                     self.gitAuthenticationMethod = .key
                     self.sshLabel?.isEnabled = true
                 }
@@ -278,10 +280,101 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
         }
     }
 
+    // MARK: - SSH Key Generated on This iPhone
+
+    private var storedSSHPublicKey: String? {
+        keychain.get(for: SSHKeyGenerator.publicKeyKeychainKey)
+    }
+
+    private func generateSSHKey() {
+        guard keychain.contains(key: SSHKey.PRIVATE.getKeychainKey()) else {
+            createAndStoreSSHKey()
+            return
+        }
+        let alert = UIAlertController(
+            title: "ReplaceSshKey?".localize(),
+            message: "ReplaceSshKeyExplanation.".localize(),
+            preferredStyle: .alert
+        )
+        alert.addAction(
+            UIAlertAction(title: "Replace".localize(), style: .destructive) { _ in
+                self.createAndStoreSSHKey()
+            }
+        )
+        alert.addAction(UIAlertAction.cancel())
+        present(alert, animated: true)
+    }
+
+    private func createAndStoreSSHKey() {
+        let pair = SSHKeyGenerator.generate()
+        passwordStore.removeGitSSHKeys()
+        keychain.add(string: pair.privateKey, for: SSHKey.PRIVATE.getKeychainKey())
+        keychain.add(string: pair.publicKey, for: SSHKeyGenerator.publicKeyKeychainKey)
+        // The key has no passphrase; store the empty one so git does not ask for it.
+        passwordStore.gitSSHPrivateKeyPassphrase = ""
+        Defaults.gitSSHKeySource = .generated
+        gitAuthenticationMethod = .key
+        sshLabel?.isEnabled = true
+
+        let alert = UIAlertController(
+            title: "SshKeyGenerated".localize(),
+            message: "SshKeyGeneratedExplanation.".localize(pair.publicKey),
+            preferredStyle: .alert
+        )
+        alert.addAction(
+            UIAlertAction(title: "ShareSshPublicKey".localize(), style: .default) { _ in
+                self.shareSSHPublicKey()
+            }
+        )
+        alert.addAction(
+            UIAlertAction(title: "CopySshPublicKey".localize(), style: .default) { _ in
+                self.copySSHPublicKey()
+            }
+        )
+        alert.addAction(UIAlertAction(title: "Done".localize(), style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func shareSSHPublicKey() {
+        guard let publicKey = storedSSHPublicKey else {
+            return
+        }
+        let activity = UIActivityViewController(activityItems: [publicKey + "\n"], applicationActivities: nil)
+        activity.popoverPresentationController?.sourceView = authSSHKeyCell
+        activity.popoverPresentationController?.sourceRect = authSSHKeyCell.bounds
+        present(activity, animated: true)
+    }
+
+    private func copySSHPublicKey() {
+        guard let publicKey = storedSSHPublicKey else {
+            return
+        }
+        UIPasteboard.general.string = publicKey
+        SVProgressHUD.showSuccess(withStatus: "SshPublicKeyCopied".localize())
+        SVProgressHUD.dismiss(withDelay: 1)
+    }
+
     // MARK: - Helper Functions
 
     private func showSSHKeyActionSheet() {
         let optionMenu = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        optionMenu.addAction(
+            UIAlertAction(title: "GenerateSshKeyOnDevice".localize(), style: .default) { _ in
+                self.generateSSHKey()
+            }
+        )
+        if storedSSHPublicKey != nil {
+            optionMenu.addAction(
+                UIAlertAction(title: "ShareSshPublicKey".localize(), style: .default) { _ in
+                    self.shareSSHPublicKey()
+                }
+            )
+            optionMenu.addAction(
+                UIAlertAction(title: "CopySshPublicKey".localize(), style: .default) { _ in
+                    self.copySSHPublicKey()
+                }
+            )
+        }
         optionMenu.addAction(
             UIAlertAction(title: SSHKeyURLImportTableViewController.menuLabel, style: .default) { _ in
                 self.performSegue(withIdentifier: "setGitSSHKeyByURLSegue", sender: self)

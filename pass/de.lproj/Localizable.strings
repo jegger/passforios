@@ -350,3 +350,14 @@ können der öffentliche und der private Unterschlüssel im \"ASCII-Armor\"- For
   $ gpg --show-keys subkey
 
 wird überprüft, dass nicht aus Versehen der Unterschlüssel für Authentifizierungen exportiert wurde. Schließlich können die beiden Schlüssel an einem Ort gespeichert werden, der für die Dateien-App zugänglich ist.";
+
+// SSH key generated on the device
+"GenerateSshKeyOnDevice"      = "SSH-Schlüssel auf diesem iPhone erzeugen";
+"ShareSshPublicKey"           = "Öffentlichen Schlüssel teilen";
+"CopySshPublicKey"            = "Öffentlichen Schlüssel kopieren";
+"SshPublicKeyCopied"          = "Öffentlicher Schlüssel kopiert";
+"ReplaceSshKey?"              = "SSH-Schlüssel ersetzen?";
+"ReplaceSshKeyExplanation."   = "Der aktuelle SSH-Schlüssel wird gelöscht und ein neuer auf diesem iPhone erzeugt. Server, die nur den alten öffentlichen Schlüssel kennen, lehnen den neuen ab, bis du ihn hinzufügst.";
+"Replace"                     = "Ersetzen";
+"SshKeyGenerated"             = "SSH-Schlüssel erzeugt";
+"SshKeyGeneratedExplanation." = "Der private Schlüssel bleibt auf diesem iPhone. Füge diesen öffentlichen Schlüssel deinem Git-Server hinzu:\n\n%@";

@@ -351,3 +351,14 @@ to get the public and the encryption private subkeys in this specific format. Us
   $ gpg --show-keys subkey
 
 Finally, copy them to a location accessible by the Files app.";
+
+// SSH key generated on the device
+"GenerateSshKeyOnDevice"      = "Generate SSH Key on This iPhone";
+"ShareSshPublicKey"           = "Share Public Key";
+"CopySshPublicKey"            = "Copy Public Key";
+"SshPublicKeyCopied"          = "Public key copied";
+"ReplaceSshKey?"              = "Replace SSH Key?";
+"ReplaceSshKeyExplanation."   = "The current SSH key will be deleted and a new one generated on this iPhone. Servers that only know the old public key will refuse the new one until you add it.";
+"Replace"                     = "Replace";
+"SshKeyGenerated"             = "SSH Key Generated";
+"SshKeyGeneratedExplanation." = "The private key stays on this iPhone. Add this public key to your git server:\n\n%@";
