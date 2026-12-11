@@ -40,6 +40,22 @@ struct ObjectivePGPInterface: PGPInterface {
         }
     }
 
+    func encrypt(plainData: Data, keyIDs: [String]) throws -> Data {
+        let keys: [Key] = try keyIDs.map { keyID in
+            guard let key = keyring.keys.first(where: { $0.isPublic && $0.keyID.longIdentifier.hasSuffix(keyID.uppercased().suffix(16)) }) else {
+                throw AppError.pgpPublicKeyNotFound(keyID: keyID)
+            }
+            return key
+        }
+        return try catchingObjectiveCException(orThrow: .encryption) {
+            let encryptedData = try ObjectivePGP.encrypt(plainData, addSignature: false, using: keys, passphraseForKey: nil)
+            if Defaults.encryptInArmored {
+                return Armor.armored(encryptedData, as: .message).data(using: .ascii)!
+            }
+            return encryptedData
+        }
+    }
+
     func containsPublicKey(with keyID: String) -> Bool {
         keyring.findKey(keyID)?.isPublic ?? false
     }
@@ -60,7 +76,7 @@ struct ObjectivePGPInterface: PGPInterface {
 /// Runs a block which may raise an Objective-C exception, e.g. when ObjectivePGP is fed a malformed
 /// key. Such an exception cannot be caught in Swift and terminates the app, so it is replaced by the
 /// given error here.
-private func catchingObjectiveCException<T>(orThrow appError: AppError, _ block: () throws -> T) throws -> T {
+func catchingObjectiveCException<T>(orThrow appError: AppError, _ block: () throws -> T) throws -> T {
     var result: Result<T, Error>?
     do {
         try ObjectiveCExceptionCatcher.catchException {

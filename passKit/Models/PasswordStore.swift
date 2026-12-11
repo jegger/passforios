@@ -421,9 +421,14 @@ public class PasswordStore {
 
     public func encrypt(password: Password, keyID: String? = nil) throws -> Data {
         let encryptedDataPath = password.fileURL(in: storeURL)
-        let keyID = keyID ?? findGPGID(from: encryptedDataPath)
-        if Defaults.isEnableGPGIDOn {
+        if Defaults.isEnableGPGIDOn, let keyID {
             return try PGPAgent.shared.encrypt(plainData: password.plainData, keyID: keyID)
+        }
+        // A store shared by several keys (one per line in .gpg-id) is always encrypted to all of them,
+        // whatever the .gpg-id setting, so that no key holder loses access to an entry saved here.
+        let recipients = findGPGRecipients(from: encryptedDataPath, in: storeURL)
+        if Defaults.isEnableGPGIDOn || recipients.count > 1 {
+            return try PGPAgent.shared.encrypt(plainData: password.plainData, recipients: recipients)
         }
         return try PGPAgent.shared.encrypt(plainData: password.plainData)
     }
@@ -478,4 +483,21 @@ func findGPGID(from url: URL) -> String {
     path = path.appendingPathComponent(".gpg-id")
 
     return (try? String(contentsOf: path))?.trimmed ?? ""
+}
+
+/// The recipients of the nearest `.gpg-id` at or above `url`, looking no higher than the store's root.
+func findGPGRecipients(from url: URL, in storeURL: URL) -> [String] {
+    let root = storeURL.standardizedFileURL.path
+    var directory = url.standardizedFileURL.deletingLastPathComponent()
+    while directory.path.hasPrefix(root) {
+        let file = directory.appendingPathComponent(".gpg-id")
+        if let content = try? String(contentsOf: file, encoding: .utf8) {
+            return GPGRecipients.parse(gpgIDFileContent: content)
+        }
+        if directory.path == root {
+            break
+        }
+        directory = directory.deletingLastPathComponent()
+    }
+    return []
 }

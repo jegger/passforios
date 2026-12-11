@@ -100,6 +100,28 @@ public class PGPAgent {
         return try pgpInterface.encrypt(plainData: plainData, keyID: keyID)
     }
 
+    /// Encrypts to every recipient (as listed in a `.gpg-id`), one key packet per recipient. Refuses with
+    /// `pgpPublicKeyNotFound` if the public key of any recipient has not been imported.
+    ///
+    /// For compatibility with single-key setups, a lone recipient that matches no key still encrypts to
+    /// the only imported key, as `encrypt(plainData:keyID:)` does.
+    public func encrypt(plainData: Data, recipients: [String]) throws -> Data {
+        guard let firstRecipient = recipients.first else {
+            return try encrypt(plainData: plainData)
+        }
+        try checkAndInit()
+        guard let pgpInterface, let armoredPublicKeys: String = keyStore.get(for: PGPKey.PUBLIC.getKeychainKey()) else {
+            throw AppError.encryption
+        }
+        let fingerprints: [String]
+        do {
+            fingerprints = try GPGRecipients.fingerprints(for: recipients, inArmoredKeys: armoredPublicKeys)
+        } catch where recipients.count == 1 {
+            return try encrypt(plainData: plainData, keyID: firstRecipient)
+        }
+        return try pgpInterface.encrypt(plainData: plainData, keyIDs: fingerprints)
+    }
+
     public func decrypt(encryptedData: Data, requestPGPKeyPassphrase: (String) -> String) throws -> Data? {
         // Remember the previous status and set the current status
         let previousDecryptStatus = latestDecryptStatus

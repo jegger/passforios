@@ -18,33 +18,40 @@ struct GopenPGPInterface: PGPInterface {
     private var privateKeys: [String: CryptoKey] = [:]
 
     init(publicArmoredKey: String, privateArmoredKey: String) throws {
-        let pubKeys = extractKeysFromArmored(str: publicArmoredKey)
-        let prvKeys = extractKeysFromArmored(str: privateArmoredKey)
-
-        for key in pubKeys {
-            var error: NSError?
-            guard let cryptoKey = CryptoNewKeyFromArmored(key, &error) else {
-                guard error == nil else {
-                    throw error!
-                }
-                throw AppError.keyImport
-            }
-            publicKeys[cryptoKey.getFingerprint().lowercased()] = cryptoKey
+        for key in try Self.cryptoKeys(fromArmored: publicArmoredKey) {
+            publicKeys[key.getFingerprint().lowercased()] = key
         }
-
-        for key in prvKeys {
-            var error: NSError?
-            guard let cryptoKey = CryptoNewKeyFromArmored(key, &error) else {
-                guard error == nil else {
-                    throw error!
-                }
-                throw AppError.keyImport
-            }
-            privateKeys[cryptoKey.getFingerprint().lowercased()] = cryptoKey
+        for key in try Self.cryptoKeys(fromArmored: privateArmoredKey) {
+            privateKeys[key.getFingerprint().lowercased()] = key
         }
     }
 
-    func extractKeysFromArmored(str: String) -> [String] {
+    /// All keys in the armored text. A text may hold several armored blocks, and one block may hold several
+    /// keys, as `gpg --export --armor KEY1 KEY2` produces.
+    private static func cryptoKeys(fromArmored armored: String) throws -> [CryptoKey] {
+        var result: [CryptoKey] = []
+        for block in extractKeysFromArmored(str: armored) {
+            var error: NSError?
+            if let key = CryptoNewKeyFromArmored(block, &error), error == nil {
+                result.append(key)
+                continue
+            }
+            let singleKeyError: Error = error.map { $0 as Error } ?? AppError.keyImport
+            // A block holding several keys cannot be read as one key: split it with a key ring.
+            error = nil
+            guard let binary = ArmorUnarmor(block, &error), error == nil,
+                  let keyRing = CryptoNewKeyRingFromBinary(binary, &error), error == nil,
+                  keyRing.countEntities() > 1 else {
+                throw singleKeyError
+            }
+            for index in 0 ..< keyRing.countEntities() {
+                result.append(try keyRing.getKey(index))
+            }
+        }
+        return result
+    }
+
+    static func extractKeysFromArmored(str: String) -> [String] {
         var keys: [String] = []
         var key = ""
         for line in str.splitByNewline() {
@@ -108,24 +115,35 @@ struct GopenPGPInterface: PGPInterface {
     }
 
     func encrypt(plainData: Data, keyID: String?) throws -> Data {
-        let key: CryptoKey? = {
-            if let keyID {
-                return publicKeys.first(where: { key, _ in key.hasSuffix(keyID.lowercased()) })?.value
+        guard let keyID else {
+            guard let fingerprint = publicKeys.keys.first else {
+                throw AppError.encryption
             }
-            return publicKeys.first?.value
-        }()
+            return try encrypt(plainData: plainData, keyIDs: [fingerprint])
+        }
+        guard containsPublicKey(with: keyID) else {
+            throw AppError.encryption
+        }
+        return try encrypt(plainData: plainData, keyIDs: [keyID])
+    }
 
-        guard let publicKey = key else {
+    func encrypt(plainData: Data, keyIDs: [String]) throws -> Data {
+        let keys: [CryptoKey] = try keyIDs.map { keyID in
+            guard let key = publicKeys.first(where: { fingerprint, _ in fingerprint.hasSuffix(keyID.lowercased()) })?.value else {
+                throw AppError.pgpPublicKeyNotFound(keyID: keyID)
+            }
+            return key
+        }
+        guard let firstKey = keys.first else {
             throw AppError.encryption
         }
 
         var error: NSError?
-
-        guard let keyRing = CryptoNewKeyRing(publicKey, &error) else {
-            guard error == nil else {
-                throw error!
-            }
-            throw AppError.encryption
+        guard let keyRing = CryptoNewKeyRing(firstKey, &error) else {
+            throw error.map { $0 as Error } ?? AppError.encryption
+        }
+        for key in keys.dropFirst() {
+            try keyRing.add(key)
         }
 
         let encryptedData = try keyRing.encrypt(CryptoNewPlainMessage(plainData.mutable as Data), privateKey: nil)
