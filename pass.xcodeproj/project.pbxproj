@@ -230,6 +230,7 @@
 		DCFB77A71E502DF9008DE471 /* EditPasswordTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCFB77A61E502DF9008DE471 /* EditPasswordTableViewController.swift */; };
 		DCFB77A91E502FF6008DE471 /* PasswordEditorTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCFB77A81E502FF6008DE471 /* PasswordEditorTableViewController.swift */; };
 		C0DE00000000000000000002 /* GPGRecipients.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000001 /* GPGRecipients.swift */; };
+		C0DE00000000000000000004 /* OpenPGPKeyPackets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000003 /* OpenPGPKeyPackets.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -540,6 +541,7 @@
 		DCFB77A61E502DF9008DE471 /* EditPasswordTableViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EditPasswordTableViewController.swift; sourceTree = "<group>"; };
 		DCFB77A81E502FF6008DE471 /* PasswordEditorTableViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasswordEditorTableViewController.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000001 /* GPGRecipients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPGRecipients.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000003 /* OpenPGPKeyPackets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenPGPKeyPackets.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -773,6 +775,7 @@
 				30CCA91723258E760048CA51 /* GopenPGPInterface.swift */,
 				30CCA919232591320048CA51 /* ObjectivePGPInterface.swift */,
 				A2AA934322DE30DD00D79A00 /* PGPAgent.swift */,
+				C0DE00000000000000000003 /* OpenPGPKeyPackets.swift */,
 				C0DE00000000000000000001 /* GPGRecipients.swift */,
 				30CCA91523258C380048CA51 /* PGPInterface.swift */,
 			);
@@ -1636,6 +1639,7 @@
 				3032327422C7F710009EBD9C /* KeyFileManager.swift in Sources */,
 				30CCA90B2325119C0048CA51 /* Data+Mutable.swift in Sources */,
 				A2AA934422DE30DD00D79A00 /* PGPAgent.swift in Sources */,
+				C0DE00000000000000000004 /* OpenPGPKeyPackets.swift in Sources */,
 				C0DE00000000000000000002 /* GPGRecipients.swift in Sources */,
 				30697C3B21F63C990064FCAC /* String+Localization.swift in Sources */,
 				302E85612125ECC70031BA64 /* Parser.swift in Sources */,

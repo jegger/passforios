@@ -87,8 +87,13 @@ class PasswordYubiKeyDecryptor {
             } catch {
                 throw AppError.yubiKey(.connection(message: "Failed to verify PIN"))
             }
-            guard let deciphered = try? await smartCard.decipher(ciphertext: encryptedData) else {
-                throw AppError.yubiKey(.connection(message: "Failed to dicipher data"))
+            let deciphered: Data
+            do {
+                deciphered = try await smartCard.decipher(ciphertext: encryptedData)
+            } catch let error as AppError {
+                throw error
+            } catch {
+                throw AppError.yubiKey(.connection(message: "Failed to decipher data: \(error.localizedDescription)"))
             }
             let decryptedData = try decryptData(deciphered: deciphered, ciphertext: encryptedData)
             if (connection as? YKFNFCConnection) != nil {

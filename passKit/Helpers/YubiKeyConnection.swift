@@ -58,6 +58,8 @@ public class YubiKeyConnection: NSObject {
         } else {
             connectionCallback = completion
             if YubiKitDeviceCapabilities.supportsISO7816NFCTags {
+                // Decrypting with a 4096-bit RSA key takes a moment: ask to keep the key in place.
+                YubiKitExternalLocalization.nfcScanAlertMessage = "Hold your security key to the top of the iPhone until it is done."
                 YubiKitManager.shared.startNFCConnection()
             }
         }
