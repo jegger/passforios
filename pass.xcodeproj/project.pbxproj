@@ -236,6 +236,7 @@
 		C0DE0000000000000000000A /* SSHKeyGeneratorTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000009 /* SSHKeyGeneratorTest.swift */; };
 		C0DE0000000000000000000C /* StorePublicKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000B /* StorePublicKeys.swift */; };
 		C0DE0000000000000000000E /* StorePublicKeysTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000D /* StorePublicKeysTest.swift */; };
+		C0DE00000000000000000010 /* StorePublicKeysViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000F /* StorePublicKeysViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -552,6 +553,7 @@
 		C0DE00000000000000000009 /* SSHKeyGeneratorTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGeneratorTest.swift; sourceTree = "<group>"; };
 		C0DE0000000000000000000B /* StorePublicKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeys.swift; sourceTree = "<group>"; };
 		C0DE0000000000000000000D /* StorePublicKeysTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeysTest.swift; sourceTree = "<group>"; };
+		C0DE0000000000000000000F /* StorePublicKeysViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeysViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1047,6 +1049,7 @@
 				DCC441511E8F6C06008A90C4 /* RawPasswordViewController.swift */,
 				DCD3C65D1EFB9BB400CBE842 /* SettingsSplitViewController.swift */,
 				DCAAF7441E2FA66800AB94BC /* SettingsTableViewController.swift */,
+				C0DE0000000000000000000F /* StorePublicKeysViewController.swift */,
 				DC037CA91E4B8EAE00609409 /* SpecialThanksTableViewController.swift */,
 				DCC441531E916382008A90C4 /* SSHKeyArmorImportTableViewController.swift */,
 				30650E7023F82AF8005CCD5E /* SSHKeyFileImportTableViewController.swift */,
@@ -1773,6 +1776,7 @@
 				DC4914961E434301007FF592 /* LabelTableViewCell.swift in Sources */,
 				DC5F385B1E56AADB00C69ACA /* PGPKeyArmorImportTableViewController.swift in Sources */,
 				DCAAF7451E2FA66800AB94BC /* SettingsTableViewController.swift in Sources */,
+				C0DE00000000000000000010 /* StorePublicKeysViewController.swift in Sources */,
 				DCFB77A71E502DF9008DE471 /* EditPasswordTableViewController.swift in Sources */,
 				DCA0499A1E335CC800522E8F /* GitRepositorySettingsTableViewController.swift in Sources */,
 				DCDDEAB31E4896BF00F68193 /* PasswordDetailTitleTableViewCell.swift in Sources */,

@@ -362,3 +362,21 @@ Finally, copy them to a location accessible by the Files app.";
 "Replace"                     = "Replace";
 "SshKeyGenerated"             = "SSH Key Generated";
 "SshKeyGeneratedExplanation." = "The private key stays on this iPhone. Add this public key to your git server:\n\n%@";
+
+// Public keys from the password store (.public-keys/)
+"ImportFromPasswordStore"          = "Import from Password Store";
+"StorePublicKeysTitle"             = "Keys in Password Store";
+"StorePublicKeysFound"             = "Public Keys Found";
+"StorePublicKeysFoundExplanation." = "The password store contains public keys of its recipients (.public-keys). Review them and import the ones listed in .gpg-id?";
+"StoreHasNoPublicKeys."            = "The password store has no .public-keys directory. Clone or pull a store created with gopass first.";
+"Review"                           = "Review";
+"NotNow"                           = "Not Now";
+"StoreKeysToImport"                = "Listed in .gpg-id – will be imported";
+"StoreKeysVerifyFingerprints."     = "Compare every fingerprint with the output of \"gpg --fingerprint\" on a trusted computer before importing. Anyone who can push to the repository could have added or replaced a key file.";
+"StoreKeysNotInGpgId"              = "⚠️ Not in .gpg-id – will NOT be imported";
+"StoreKeysNotInGpgIdExplanation."  = "These key files are in .public-keys but the store is not encrypted to them. Someone may have added them to the repository. They are ignored.";
+"StoreKeysMissing"                 = "⚠️ In .gpg-id but no public key file";
+"StoreKeysMissingExplanation."     = "Passwords cannot be encrypted to these recipients until their public key is available. Run \"gopass sync\" or export the keys on your computer.";
+"StoreKeysUnreadable"              = "Unreadable files";
+"StoreKeysConfirmTitle"            = "Fingerprints Checked?";
+"StoreKeysConfirmMessage."         = "Import %d public key(s)? Only do this if the fingerprints match those shown by \"gpg --fingerprint\" on a trusted computer. Existing PGP keys in the app are replaced and the YubiKey/hardware token mode is turned on.";

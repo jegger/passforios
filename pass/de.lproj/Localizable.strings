@@ -361,3 +361,21 @@ wird überprüft, dass nicht aus Versehen der Unterschlüssel für Authentifizie
 "Replace"                     = "Ersetzen";
 "SshKeyGenerated"             = "SSH-Schlüssel erzeugt";
 "SshKeyGeneratedExplanation." = "Der private Schlüssel bleibt auf diesem iPhone. Füge diesen öffentlichen Schlüssel deinem Git-Server hinzu:\n\n%@";
+
+// Public keys from the password store (.public-keys/)
+"ImportFromPasswordStore"          = "Aus Passwortspeicher importieren";
+"StorePublicKeysTitle"             = "Schlüssel im Passwortspeicher";
+"StorePublicKeysFound"             = "Öffentliche Schlüssel gefunden";
+"StorePublicKeysFoundExplanation." = "Der Passwortspeicher enthält die öffentlichen Schlüssel seiner Empfänger (.public-keys). Prüfen und die in .gpg-id aufgeführten importieren?";
+"StoreHasNoPublicKeys."            = "Der Passwortspeicher hat kein Verzeichnis .public-keys. Klone oder aktualisiere zuerst einen mit gopass erstellten Speicher.";
+"Review"                           = "Prüfen";
+"NotNow"                           = "Später";
+"StoreKeysToImport"                = "In .gpg-id aufgeführt – wird importiert";
+"StoreKeysVerifyFingerprints."     = "Vergleiche vor dem Import jeden Fingerabdruck mit der Ausgabe von \"gpg --fingerprint\" auf einem vertrauenswürdigen Computer. Wer in das Repository pushen kann, könnte eine Schlüsseldatei hinzugefügt oder ersetzt haben.";
+"StoreKeysNotInGpgId"              = "⚠️ Nicht in .gpg-id – wird NICHT importiert";
+"StoreKeysNotInGpgIdExplanation."  = "Diese Schlüsseldateien liegen in .public-keys, aber der Speicher wird nicht für sie verschlüsselt. Jemand könnte sie dem Repository hinzugefügt haben. Sie werden ignoriert.";
+"StoreKeysMissing"                 = "⚠️ In .gpg-id, aber ohne Schlüsseldatei";
+"StoreKeysMissingExplanation."     = "Für diese Empfänger kann nicht verschlüsselt werden, solange ihr öffentlicher Schlüssel fehlt. Führe \"gopass sync\" aus oder exportiere die Schlüssel auf deinem Computer.";
+"StoreKeysUnreadable"              = "Unlesbare Dateien";
+"StoreKeysConfirmTitle"            = "Fingerabdrücke geprüft?";
+"StoreKeysConfirmMessage."         = "%d öffentliche(n) Schlüssel importieren? Nur wenn die Fingerabdrücke mit denen von \"gpg --fingerprint\" auf einem vertrauenswürdigen Computer übereinstimmen. Vorhandene PGP-Schlüssel der App werden ersetzt und der YubiKey-/Hardware-Token-Modus wird eingeschaltet.";

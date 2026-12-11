@@ -62,6 +62,36 @@ class SettingsTableViewController: UITableViewController, UITabBarControllerDele
     @IBAction
     private func saveGitServerSetting(segue _: UIStoryboardSegue) {
         passwordRepositoryTableViewCell.detailTextLabel?.text = Defaults.gitURL.host
+        offerStorePublicKeysAfterClone()
+    }
+
+    /// Right after a clone: if the store ships its recipients' public keys and none is set up yet, offer them.
+    private func offerStorePublicKeysAfterClone() {
+        guard !keychain.contains(key: PGPKey.PUBLIC.getKeychainKey()),
+              StorePublicKeys.isAvailable(in: PasswordStore.shared.storeURL) else {
+            return
+        }
+        // Wait for the unwind transition to finish before presenting.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            let alert = UIAlertController(
+                title: "StorePublicKeysFound".localize(),
+                message: "StorePublicKeysFoundExplanation.".localize(),
+                preferredStyle: .alert
+            )
+            alert.addAction(
+                UIAlertAction(title: "Review".localize(), style: .default) { _ in
+                    self.presentStorePublicKeys()
+                }
+            )
+            alert.addAction(UIAlertAction(title: "NotNow".localize(), style: .cancel))
+            self.present(alert, animated: true)
+        }
+    }
+
+    private func presentStorePublicKeys() {
+        StorePublicKeysViewController.present(from: self) {
+            self.setPGPKeyTableViewCellDetailText()
+        }
     }
 
     override func viewDidLoad() {
@@ -172,6 +202,14 @@ class SettingsTableViewController: UITableViewController, UITabBarControllerDele
                 self.performSegue(withIdentifier: "setPGPKeyByFileSegue", sender: self)
             }
         )
+        if StorePublicKeys.isAvailable(in: PasswordStore.shared.storeURL) {
+            let label = "ImportFromPasswordStore".localize()
+            optionMenu.addAction(
+                UIAlertAction(title: Defaults.pgpKeySource == .passwordStore ? "✓ \(label)" : label, style: .default) { _ in
+                    self.presentStorePublicKeys()
+                }
+            )
+        }
 
         if isReadyToUse() {
             optionMenu.addAction(

@@ -357,3 +357,21 @@ Infine, copiarla in una posizione a cui File abbia accesso.";
 "Replace"                     = "Sostituisci";
 "SshKeyGenerated"             = "Chiave SSH generata";
 "SshKeyGeneratedExplanation." = "La chiave privata resta su questo iPhone. Aggiungi questa chiave pubblica al tuo server git:\n\n%@";
+
+// Public keys from the password store (.public-keys/)
+"ImportFromPasswordStore"          = "Importa dal Password Store";
+"StorePublicKeysTitle"             = "Chiavi nel Password Store";
+"StorePublicKeysFound"             = "Chiavi pubbliche trovate";
+"StorePublicKeysFoundExplanation." = "Il password store contiene le chiavi pubbliche dei destinatari (.public-keys). Verificarle e importare quelle elencate in .gpg-id?";
+"StoreHasNoPublicKeys."            = "Il password store non ha una cartella .public-keys. Clona o aggiorna prima uno store creato con gopass.";
+"Review"                           = "Verifica";
+"NotNow"                           = "Non ora";
+"StoreKeysToImport"                = "Elencate in .gpg-id – verranno importate";
+"StoreKeysVerifyFingerprints."     = "Prima di importare, confronta ogni impronta con l'output di \"gpg --fingerprint\" su un computer fidato. Chiunque possa fare push nel repository potrebbe aver aggiunto o sostituito un file di chiave.";
+"StoreKeysNotInGpgId"              = "⚠️ Non in .gpg-id – NON verranno importate";
+"StoreKeysNotInGpgIdExplanation."  = "Questi file sono in .public-keys ma lo store non è cifrato per loro. Qualcuno potrebbe averli aggiunti al repository. Vengono ignorati.";
+"StoreKeysMissing"                 = "⚠️ In .gpg-id ma senza file di chiave";
+"StoreKeysMissingExplanation."     = "Non è possibile cifrare per questi destinatari finché manca la loro chiave pubblica. Esegui \"gopass sync\" o esporta le chiavi sul tuo computer.";
+"StoreKeysUnreadable"              = "File illeggibili";
+"StoreKeysConfirmTitle"            = "Impronte verificate?";
+"StoreKeysConfirmMessage."         = "Importare %d chiave/i pubblica/he? Fallo solo se le impronte corrispondono a quelle di \"gpg --fingerprint\" su un computer fidato. Le chiavi PGP esistenti nell'app vengono sostituite e la modalità YubiKey/token hardware viene attivata.";

@@ -24,7 +24,7 @@ public extension DefaultsSerializable where Self: RawRepresentable {
 public var Defaults = DefaultsAdapter(defaults: UserDefaults(suiteName: Globals.groupIdentifier)!, keyStore: DefaultsKeys())
 
 public enum KeySource: String, DefaultsSerializable {
-    case url, armor, file, itunes, generated
+    case url, armor, file, itunes, generated, passwordStore
 }
 
 public enum GitAuthenticationMethod: String, DefaultsSerializable {
