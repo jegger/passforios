@@ -271,28 +271,37 @@ class PasswordNavigationViewController: UIViewController {
             navigationItem.largeSubtitleView = nil
             return
         }
-        let label = UILabel()
-        label.font = .preferredFont(forTextStyle: .subheadline)
-        label.adjustsFontForContentSizeCategory = true
-        label.numberOfLines = 1
+        let text: String
+        var color = UIColor.secondaryLabel
         if let syncStatus {
-            label.text = syncStatus
-            label.textColor = .secondaryLabel
+            text = syncStatus
         } else {
             let date = DateFormatter.localizedString(from: signingProfile.expirationDate, dateStyle: .medium, timeStyle: .none)
             let soon = signingProfile.isExpiringSoon()
-            label.text = (soon ? "AppReinstallBefore" : "AppValidUntil").localize(date)
-            label.textColor = soon ? .systemOrange : .secondaryLabel
+            text = (soon ? "AppReinstallBefore" : "AppValidUntil").localize(date)
+            color = soon ? .systemOrange : .secondaryLabel
         }
-        let infoButton = UIButton(type: .infoLight, primaryAction: UIAction { [weak self] _ in
+        // One button for text and icon: a plain view with a separate info button got no frame of its
+        // own in the navigation bar, so the icon showed but took no touches. The whole line opens it.
+        var configuration = UIButton.Configuration.plain()
+        configuration.contentInsets = .zero
+        configuration.titleLineBreakMode = .byTruncatingTail
+        configuration.attributedTitle = AttributedString(text, attributes: AttributeContainer([
+            .font: UIFont.preferredFont(forTextStyle: .subheadline),
+            .foregroundColor: color,
+        ]))
+        configuration.image = UIImage(systemName: "info.circle")
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .subheadline)
+        configuration.imagePlacement = .trailing
+        configuration.imagePadding = 6
+        let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
             self?.showSigningProfileDetails()
         })
-        infoButton.accessibilityLabel = "AppSigningTitle".localize()
-        let stack = UIStackView(arrangedSubviews: [label, infoButton])
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.spacing = 4
-        navigationItem.largeSubtitleView = stack
+        button.contentHorizontalAlignment = .leading
+        button.accessibilityLabel = text
+        button.accessibilityHint = "AppSigningTitle".localize()
+        button.sizeToFit()
+        navigationItem.largeSubtitleView = button
     }
 
     private func showSigningProfileDetails() {
