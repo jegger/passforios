@@ -139,6 +139,37 @@ public enum SSHKeyGenerator {
         return (key, comment)
     }
 
+    /// Whether `pem` is a private key that is used without a passphrase: an OpenSSH key with cipher
+    /// `none` (as generated on this device), or a PEM or PKCS#8 key without encryption. Anything else,
+    /// including text that is no key, may need one.
+    public static func isUnencrypted(privateKey pem: String) -> Bool {
+        let lines = pem
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        guard let first = lines.first else {
+            return false
+        }
+        switch first {
+        case beginMarker:
+            guard lines.last == endMarker, let data = Data(base64Encoded: lines.dropFirst().dropLast().joined()) else {
+                return false
+            }
+            var reader = SSHReader(data: data)
+            guard (try? reader.readBytes(authMagic.utf8.count + 1)) == Data(authMagic.utf8) + Data([0]),
+                  let cipher = try? reader.readString() else {
+                return false
+            }
+            return cipher == Data("none".utf8)
+        case "-----BEGIN DSA PRIVATE KEY-----", "-----BEGIN EC PRIVATE KEY-----", "-----BEGIN RSA PRIVATE KEY-----":
+            return !lines.contains { $0.hasPrefix("Proc-Type:") && $0.contains("ENCRYPTED") }
+        case "-----BEGIN PRIVATE KEY-----":
+            return true
+        default:
+            return false
+        }
+    }
+
     /// The public key line (`ssh-ed25519 AAAA… comment`) of an unencrypted OpenSSH Ed25519 private key.
     public static func publicKeyLine(fromPrivateKey pem: String) throws -> String {
         let (key, comment) = try parse(privateKey: pem)

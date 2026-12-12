@@ -100,6 +100,39 @@ final class GitCredentialTest: XCTestCase {
         XCTAssertEqual(keyStore.get(for: Globals.gitSSHPrivateKeyPassphrase), "otherPassword")
     }
 
+    func testKeyWithoutPassphraseIsNeverAskedFor() {
+        keyStore.add(string: SSHKeyGenerator.generate().privateKey, for: SSHKey.PRIVATE.getKeychainKey())
+        // As after a failed sync, which deletes the stored passphrase.
+        keyStore.removeContent(for: Globals.gitSSHPrivateKeyPassphrase)
+        var asked = false
+        let credential = GitCredential.from(authenticationMethod: .key, userName: "git", keyStore: keyStore)
+        let options = credential.getCredentialOptions { _, _ in
+            asked = true
+            return "should not be asked"
+        }
+        let provider = options[GTRepositoryRemoteOptionsCredentialProvider] as! GTCredentialProvider
+        provider.credential(for: .sshCustom, url: nil, userName: nil)
+        provider.credential(for: .sshCustom, url: nil, userName: nil)
+
+        XCTAssertFalse(asked)
+        XCTAssertNil(keyStore.get(for: Globals.gitSSHPrivateKeyPassphrase) as String?)
+    }
+
+    func testEncryptedKeyIsStillAskedFor() {
+        keyStore.add(string: "-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIE\n-----END ENCRYPTED PRIVATE KEY-----\n", for: SSHKey.PRIVATE.getKeychainKey())
+        keyStore.removeContent(for: Globals.gitSSHPrivateKeyPassphrase)
+        var asked = false
+        let credential = GitCredential.from(authenticationMethod: .key, userName: "git", keyStore: keyStore)
+        let options = credential.getCredentialOptions { _, _ in
+            asked = true
+            return "passphrase"
+        }
+        let provider = options[GTRepositoryRemoteOptionsCredentialProvider] as! GTCredentialProvider
+        provider.credential(for: .sshCustom, url: nil, userName: nil)
+
+        XCTAssertTrue(asked)
+    }
+
     private func getCredentialProvider(authenticationMethod: GitAuthenticationMethod, password: String? = nil) -> GTCredentialProvider {
         let credential = GitCredential.from(authenticationMethod: authenticationMethod, userName: "user", keyStore: keyStore)
         let options = credential.getCredentialOptions { _, _ in password }

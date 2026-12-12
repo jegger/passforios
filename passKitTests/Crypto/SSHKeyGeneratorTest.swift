@@ -29,6 +29,34 @@ final class SSHKeyGeneratorTest: XCTestCase {
         XCTAssertEqual(reencoded.publicKey, sshKeygenPublicKey)
     }
 
+    // Throwaway key made with `ssh-keygen -t ed25519 -N fixture-passphrase -C enc-fixture`. Used nowhere else.
+    private let encryptedPrivateKey = """
+    -----BEGIN OPENSSH PRIVATE KEY-----
+    b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABDgqf+/h1
+    TsT9T7N9Dw+XREAAAAGAAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIAlT9TY389dOWAvH
+    160w8zeMEcO+FbPgGJtNDwEsXifjAAAAkDc7+m+T/7aRDIIjjMgVr4naxww52DlPsPuF9q
+    lOGvv+rED26R/HZH99bczklx7ZCX1QKHdF2CK8xT7tfmr4EGotCZ7CUgr2HVtUsQf8cfc1
+    t5Yj7k2Wv7bZKEPgx4HTEVizxtRxS5g9PvNbSLbNvxSFQWJ9/sE2czvp877T8uiv0DKJj5
+    IUUyr2dBQ9gWhMlA==
+    -----END OPENSSH PRIVATE KEY-----
+
+    """
+
+    func testRecognizesKeysWithoutPassphrase() {
+        XCTAssertTrue(SSHKeyGenerator.isUnencrypted(privateKey: SSHKeyGenerator.generate().privateKey))
+        XCTAssertTrue(SSHKeyGenerator.isUnencrypted(privateKey: sshKeygenPrivateKey))
+        XCTAssertTrue(SSHKeyGenerator.isUnencrypted(privateKey: "-----BEGIN RSA PRIVATE KEY-----\nMIIE\n-----END RSA PRIVATE KEY-----\n"))
+        XCTAssertTrue(SSHKeyGenerator.isUnencrypted(privateKey: "-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----\n"))
+    }
+
+    func testRecognizesKeysThatMayNeedAPassphrase() {
+        XCTAssertFalse(SSHKeyGenerator.isUnencrypted(privateKey: encryptedPrivateKey))
+        XCTAssertFalse(SSHKeyGenerator.isUnencrypted(privateKey: "-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00\n\nMIIE\n-----END RSA PRIVATE KEY-----\n"))
+        XCTAssertFalse(SSHKeyGenerator.isUnencrypted(privateKey: "-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIE\n-----END ENCRYPTED PRIVATE KEY-----\n"))
+        XCTAssertFalse(SSHKeyGenerator.isUnencrypted(privateKey: ""))
+        XCTAssertFalse(SSHKeyGenerator.isUnencrypted(privateKey: "not a key"))
+    }
+
     func testDerivesPublicKeyLineFromPrivateKey() throws {
         XCTAssertEqual(try SSHKeyGenerator.publicKeyLine(fromPrivateKey: sshKeygenPrivateKey), sshKeygenPublicKey)
     }

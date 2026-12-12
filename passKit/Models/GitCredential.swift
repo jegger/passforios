@@ -37,6 +37,16 @@ public struct GitCredential {
             }
         }
 
+        /// A key without a passphrase (such as one generated on this device) is never asked for one.
+        var needsPassphrase: Bool {
+            switch self {
+            case .http:
+                return true
+            case let .ssh(_, privateKey):
+                return !SSHKeyGenerator.isUnencrypted(privateKey: privateKey)
+            }
+        }
+
         var allowedAttempts: Int {
             switch self {
             case .http:
@@ -79,6 +89,11 @@ public struct GitCredential {
         return GTCredentialProvider { _, _, _ -> GTCredential? in
             if attempts > credentialType.allowedAttempts {
                 return nil
+            }
+            // No passphrase to ask for, store or lose: a failed sync must not lead to a prompt.
+            guard credentialType.needsPassphrase else {
+                attempts += 1
+                return try? credentialType.createGTCredential(password: "")
             }
             guard let password = getPassword(attempts: attempts, passwordProvider: passwordProvider) else {
                 return nil
