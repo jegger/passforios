@@ -422,3 +422,6 @@ Infine, copiarla in una posizione a cui File abbia accesso.";
 "PgpRecipientsSummary"               = "%d recipients · %@";
 "PgpKeysSummary"                     = "%d keys · %@";
 "PgpKeysMissing"                     = "⚠ %d of %d keys missing";
+
+// Unsynced mark
+"NotSyncedYet" = "Not synced yet";

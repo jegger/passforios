@@ -427,3 +427,6 @@ Finally, copy them to a location accessible by the Files app.";
 "PgpRecipientsSummary"               = "%d recipients · %@";
 "PgpKeysSummary"                     = "%d keys · %@";
 "PgpKeysMissing"                     = "⚠ %d of %d keys missing";
+
+// Unsynced mark
+"NotSyncedYet" = "Not synced yet";

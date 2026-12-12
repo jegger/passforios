@@ -10,9 +10,12 @@ import passKit
 
 class PasswordTableViewCell: UITableViewCell {
     func configure(with entry: PasswordTableEntry) {
-        textLabel?.font = UIFont.preferredFont(forTextStyle: .body)
-        textLabel?.text = entry.passwordEntity.isSynced ? entry.title : "↻ \(entry.title)"
+        let font = entry.isDir
+            ? UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize, weight: .medium)
+            : UIFont.preferredFont(forTextStyle: .body)
+        textLabel?.attributedText = Self.title(entry.title, font: font, unsynced: entry.passwordEntity.hasUnsyncedChanges)
         textLabel?.adjustsFontForContentSizeCategory = true
+        accessibilityValue = entry.passwordEntity.hasUnsyncedChanges ? "NotSyncedYet".localize() : nil
 
         accessoryType = .none
         detailTextLabel?.textColor = UIColor.lightGray
@@ -22,9 +25,21 @@ class PasswordTableViewCell: UITableViewCell {
 
         if entry.isDir {
             accessoryType = .disclosureIndicator
-            textLabel?.font = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize, weight: .medium)
             detailTextLabel?.font = UIFont.preferredFont(forTextStyle: .body)
             detailTextLabel?.text = "\(entry.passwordEntity.children.count)"
         }
+    }
+
+    /// The title, followed by a blue dot when there are changes not pushed yet (in a folder: inside it).
+    private static func title(_ title: String, font: UIFont, unsynced: Bool) -> NSAttributedString {
+        let text = NSMutableAttributedString(string: title, attributes: [.font: font, .foregroundColor: UIColor.label])
+        if unsynced {
+            text.append(NSAttributedString(string: "  ●", attributes: [
+                .font: UIFont.systemFont(ofSize: font.pointSize * 0.6),
+                .foregroundColor: UIColor.systemBlue,
+                .baselineOffset: font.pointSize * 0.15,
+            ]))
+        }
+        return text
     }
 }

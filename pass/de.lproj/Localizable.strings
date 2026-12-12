@@ -426,3 +426,6 @@ wird überprüft, dass nicht aus Versehen der Unterschlüssel für Authentifizie
 "PgpRecipientsSummary"               = "%d Empfänger · %@";
 "PgpKeysSummary"                     = "%d Schlüssel · %@";
 "PgpKeysMissing"                     = "⚠ %d von %d Schlüsseln fehlen";
+
+// Unsynced mark
+"NotSyncedYet" = "Noch nicht synchronisiert";

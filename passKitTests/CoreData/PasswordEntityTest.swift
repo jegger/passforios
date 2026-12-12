@@ -301,4 +301,23 @@ final class PasswordEntityTest: CoreDataTestCase {
         XCTAssertEqual(dirs.first!.children.count, 0)
         XCTAssertEqual(files.count, 0)
     }
+
+    func testFolderHasUnsyncedChangesWhenAnythingInsideHas() throws {
+        let context = controller.viewContext()
+        let root = PasswordEntity.insert(name: "websites", path: "websites", isDir: true, into: context)
+        let folder = PasswordEntity.insert(name: "foo.com", path: "websites/foo.com", isDir: true, into: context)
+        folder.parent = root
+        let entry = PasswordEntity.insert(name: "jegger", path: "websites/foo.com/jegger.gpg", isDir: false, into: context)
+        entry.parent = folder
+        entry.isSynced = true
+        root.isSynced = true
+        folder.isSynced = true
+        XCTAssertFalse(root.hasUnsyncedChanges)
+
+        entry.isSynced = false
+        XCTAssertTrue(entry.hasUnsyncedChanges)
+        XCTAssertTrue(folder.hasUnsyncedChanges)
+        XCTAssertTrue(root.hasUnsyncedChanges)
+        PasswordEntity.deleteAll(in: context)
+    }
 }

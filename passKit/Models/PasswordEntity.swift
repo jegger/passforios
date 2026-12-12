@@ -44,6 +44,14 @@ public final class PasswordEntity: NSManagedObject, Identifiable {
         (path as NSString).deletingPathExtension
     }
 
+    /// Whether this entry, or for a folder anything inside it, has changes that are not pushed yet.
+    public var hasUnsyncedChanges: Bool {
+        guard isDir else {
+            return !isSynced
+        }
+        return children.contains(where: \.hasUnsyncedChanges)
+    }
+
     public var dirText: String {
         getDirArray().joined(separator: " > ")
     }
