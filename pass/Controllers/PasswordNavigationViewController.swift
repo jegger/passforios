@@ -269,6 +269,7 @@ class PasswordNavigationViewController: UIViewController {
     func updateLargeSubtitle() {
         guard isRootViewController(), let signingProfile else {
             navigationItem.largeSubtitleView = nil
+            navigationItem.leftBarButtonItem = nil
             return
         }
         let text: String
@@ -281,58 +282,23 @@ class PasswordNavigationViewController: UIViewController {
             text = (soon ? "AppReinstallBefore" : "AppValidUntil").localize(date)
             color = soon ? .systemOrange : .secondaryLabel
         }
-        // The line lies under the navigation bar's own views, which take every touch on it, so the button
-        // never sees one: `didTapSigningLine` catches taps there instead. The button only draws.
-        var configuration = UIButton.Configuration.plain()
-        configuration.contentInsets = .zero
-        configuration.titleLineBreakMode = .byTruncatingTail
-        configuration.attributedTitle = AttributedString(text, attributes: AttributeContainer([
-            .font: UIFont.preferredFont(forTextStyle: .subheadline),
-            .foregroundColor: color,
-        ]))
-        configuration.image = UIImage(systemName: "info.circle")
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .subheadline)
-        configuration.imagePlacement = .trailing
-        configuration.imagePadding = 6
-        let button = UIButton(configuration: configuration)
-        button.contentHorizontalAlignment = .leading
-        button.accessibilityLabel = text
-        button.accessibilityHint = "AppSigningTitle".localize()
-        button.sizeToFit()
-        navigationItem.largeSubtitleView = button
-        installSigningLineTap()
-    }
-
-    private var signingLineTap: UITapGestureRecognizer?
-
-    @available(iOS 26.0, *)
-    private func installSigningLineTap() {
-        guard signingLineTap == nil, let container = navigationController?.view else {
-            return
-        }
-        let tap = UITapGestureRecognizer(target: self, action: #selector(didTapSigningLine(_:)))
-        tap.cancelsTouchesInView = false
-        container.addGestureRecognizer(tap)
-        signingLineTap = tap
-    }
-
-    @objc
-    private func didTapSigningLine(_ tap: UITapGestureRecognizer) {
-        guard #available(iOS 26.0, *), signingLineHit(at: tap.location(in: nil)) else {
-            return
-        }
-        showSigningProfileDetails()
-    }
-
-    /// Whether a point in window coordinates lies on the line above the search bar, with some room
-    /// above and below for a finger.
-    @available(iOS 26.0, *)
-    func signingLineHit(at point: CGPoint) -> Bool {
-        guard isRootViewController(), presentedViewController == nil, !searchController.isActive,
-              let line = navigationItem.largeSubtitleView, line.window != nil, !line.isHidden, line.alpha > 0.01 else {
-            return false
-        }
-        return line.convert(line.bounds, to: nil).insetBy(dx: -8, dy: -8).contains(point)
+        // Text only: on iOS 26 the navigation bar's own views take every touch on this line, so
+        // nothing in it can be tapped. The details are behind the info button at the top left.
+        let label = UILabel()
+        label.text = text
+        label.textColor = color
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
+        label.lineBreakMode = .byTruncatingTail
+        navigationItem.largeSubtitleView = label
+        navigationItem.leftBarButtonItem = UIBarButtonItem(
+            image: UIImage(systemName: "info.circle"),
+            primaryAction: UIAction { [weak self] _ in
+                self?.showSigningProfileDetails()
+            }
+        )
+        navigationItem.leftBarButtonItem?.tintColor = signingProfile.isExpiringSoon() ? .systemOrange : nil
+        navigationItem.leftBarButtonItem?.accessibilityLabel = "AppSigningTitle".localize()
     }
 
     private func showSigningProfileDetails() {
