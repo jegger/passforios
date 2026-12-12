@@ -261,12 +261,12 @@ class PasswordNavigationViewController: UIViewController {
     // MARK: - Signing Profile Expiry
 
     private var syncStatus: String?
-    private let signingProfile = SigningProfile.embedded()
+    var signingProfile = SigningProfile.embedded()
 
     /// Above the search bar of the root list: until when this installation opens, with an info button.
     /// A running or failed quiet sync takes the line's text for as long as it has something to say.
     @available(iOS 26.0, *)
-    private func updateLargeSubtitle() {
+    func updateLargeSubtitle() {
         guard isRootViewController(), let signingProfile else {
             navigationItem.largeSubtitleView = nil
             return
@@ -281,8 +281,8 @@ class PasswordNavigationViewController: UIViewController {
             text = (soon ? "AppReinstallBefore" : "AppValidUntil").localize(date)
             color = soon ? .systemOrange : .secondaryLabel
         }
-        // One button for text and icon: a plain view with a separate info button got no frame of its
-        // own in the navigation bar, so the icon showed but took no touches. The whole line opens it.
+        // The line lies under the navigation bar's own views, which take every touch on it, so the button
+        // never sees one: `didTapSigningLine` catches taps there instead. The button only draws.
         var configuration = UIButton.Configuration.plain()
         configuration.contentInsets = .zero
         configuration.titleLineBreakMode = .byTruncatingTail
@@ -294,14 +294,45 @@ class PasswordNavigationViewController: UIViewController {
         configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .subheadline)
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 6
-        let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
-            self?.showSigningProfileDetails()
-        })
+        let button = UIButton(configuration: configuration)
         button.contentHorizontalAlignment = .leading
         button.accessibilityLabel = text
         button.accessibilityHint = "AppSigningTitle".localize()
         button.sizeToFit()
         navigationItem.largeSubtitleView = button
+        installSigningLineTap()
+    }
+
+    private var signingLineTap: UITapGestureRecognizer?
+
+    @available(iOS 26.0, *)
+    private func installSigningLineTap() {
+        guard signingLineTap == nil, let container = navigationController?.view else {
+            return
+        }
+        let tap = UITapGestureRecognizer(target: self, action: #selector(didTapSigningLine(_:)))
+        tap.cancelsTouchesInView = false
+        container.addGestureRecognizer(tap)
+        signingLineTap = tap
+    }
+
+    @objc
+    private func didTapSigningLine(_ tap: UITapGestureRecognizer) {
+        guard #available(iOS 26.0, *), signingLineHit(at: tap.location(in: nil)) else {
+            return
+        }
+        showSigningProfileDetails()
+    }
+
+    /// Whether a point in window coordinates lies on the line above the search bar, with some room
+    /// above and below for a finger.
+    @available(iOS 26.0, *)
+    func signingLineHit(at point: CGPoint) -> Bool {
+        guard isRootViewController(), presentedViewController == nil, !searchController.isActive,
+              let line = navigationItem.largeSubtitleView, line.window != nil, !line.isHidden, line.alpha > 0.01 else {
+            return false
+        }
+        return line.convert(line.bounds, to: nil).insetBy(dx: -8, dy: -8).contains(point)
     }
 
     private func showSigningProfileDetails() {

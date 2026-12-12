@@ -13,6 +13,12 @@ public struct SigningProfile: Equatable {
     public let teamName: String
     public let expirationDate: Date
 
+    public init(name: String, teamName: String, expirationDate: Date) {
+        self.name = name
+        self.teamName = teamName
+        self.expirationDate = expirationDate
+    }
+
     /// The profile embedded in `bundle`, or nil when there is none (Simulator, App Store).
     public static func embedded(in bundle: Bundle = .main) -> Self? {
         guard let url = bundle.url(forResource: "embedded", withExtension: "mobileprovision"),
