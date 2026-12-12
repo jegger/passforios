@@ -436,3 +436,9 @@ wird überprüft, dass nicht aus Versehen der Unterschlüssel für Authentifizie
 
 // Swipe to delete
 "DeletePasswordFromList."           = "%@ wird von diesem iPhone gelöscht und beim nächsten Sync aus dem Repository entfernt.";
+
+// Signing profile expiry
+"AppValidUntil"       = "App gültig bis %@";
+"AppReinstallBefore"  = "App vor dem %@ neu installieren";
+"AppSigningTitle"     = "App-Signatur";
+"AppSigningDetails."  = "Diese Installation öffnet bis %@ (noch %d Tage). Signiert von: %@.\n\nDanach öffnet iOS die App erst wieder, wenn vom Mac ein neuer Build installiert wird. Passwortspeicher, Schlüssel und Einstellungen bleiben auf dem iPhone. Jede Installation ist ein Jahr gültig.";

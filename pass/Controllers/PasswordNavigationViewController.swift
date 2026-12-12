@@ -183,6 +183,9 @@ class PasswordNavigationViewController: UIViewController {
         navigationItem.hidesSearchBarWhenScrolling = false
         navigationItem.rightBarButtonItem = addPasswordUIBarButtonItem
         navigationItem.searchController = searchController
+        if #available(iOS 26.0, *) {
+            updateLargeSubtitle()
+        }
     }
 
     private func configureNavigationBar() {
@@ -246,11 +249,59 @@ class PasswordNavigationViewController: UIViewController {
     }
 
     private func showSyncStatus(_ status: String?) {
+        syncStatus = status
         if #available(iOS 26.0, *) {
             navigationItem.subtitle = status
+            updateLargeSubtitle()
         } else {
             navigationItem.prompt = status
         }
+    }
+
+    // MARK: - Signing Profile Expiry
+
+    private var syncStatus: String?
+    private let signingProfile = SigningProfile.embedded()
+
+    /// Above the search bar of the root list: until when this installation opens, with an info button.
+    /// A running or failed quiet sync takes the line's text for as long as it has something to say.
+    @available(iOS 26.0, *)
+    private func updateLargeSubtitle() {
+        guard isRootViewController(), let signingProfile else {
+            navigationItem.largeSubtitleView = nil
+            return
+        }
+        let label = UILabel()
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 1
+        if let syncStatus {
+            label.text = syncStatus
+            label.textColor = .secondaryLabel
+        } else {
+            let date = DateFormatter.localizedString(from: signingProfile.expirationDate, dateStyle: .medium, timeStyle: .none)
+            let soon = signingProfile.isExpiringSoon()
+            label.text = (soon ? "AppReinstallBefore" : "AppValidUntil").localize(date)
+            label.textColor = soon ? .systemOrange : .secondaryLabel
+        }
+        let infoButton = UIButton(type: .infoLight, primaryAction: UIAction { [weak self] _ in
+            self?.showSigningProfileDetails()
+        })
+        infoButton.accessibilityLabel = "AppSigningTitle".localize()
+        let stack = UIStackView(arrangedSubviews: [label, infoButton])
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.spacing = 4
+        navigationItem.largeSubtitleView = stack
+    }
+
+    private func showSigningProfileDetails() {
+        guard let signingProfile else {
+            return
+        }
+        let date = DateFormatter.localizedString(from: signingProfile.expirationDate, dateStyle: .long, timeStyle: .short)
+        let message = String(format: "AppSigningDetails.".localize(), date, signingProfile.daysLeft(), signingProfile.teamName)
+        Utils.alert(title: "AppSigningTitle".localize(), message: message, controller: self)
     }
 
     @objc

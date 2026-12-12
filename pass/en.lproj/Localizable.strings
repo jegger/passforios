@@ -437,3 +437,9 @@ Finally, copy them to a location accessible by the Files app.";
 
 // Swipe to delete
 "DeletePasswordFromList."           = "%@ is deleted from this iPhone and removed from the repository with the next sync.";
+
+// Signing profile expiry
+"AppValidUntil"       = "App valid until %@";
+"AppReinstallBefore"  = "Reinstall the app before %@";
+"AppSigningTitle"     = "App Signature";
+"AppSigningDetails."  = "This installation opens until %@ (%d days left). Signed by: %@.\n\nAfterwards iOS no longer opens the app until a new build is installed from the Mac. Your password store, keys and settings stay on the iPhone. Each installation is valid for one year.";
