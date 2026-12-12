@@ -116,7 +116,8 @@ final class PGPKeysViewController: UITableViewController {
 
     override func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
-        let content = Content(cell: cell)
+        var content = cell.defaultContentConfiguration()
+        content.secondaryTextProperties.color = .secondaryLabel
         switch sections[indexPath.section] {
         case .decrypt:
             let isToken = indexPath.row == 0
@@ -128,82 +129,46 @@ final class PGPKeysViewController: UITableViewController {
         case .recipients:
             guard let recipients = overview.recipients, !recipients.isEmpty else {
                 content.text = "PgpNoRecipients".localize()
-                content.textColor = .secondaryLabel
+                content.textProperties.color = .secondaryLabel
                 cell.selectionStyle = .none
                 break
             }
             let recipient = recipients[indexPath.row]
             if let key = recipient.key {
-                configure(content, for: key)
+                configure(&content, for: key)
                 content.image = UIImage(systemName: "checkmark.circle.fill")
-                content.imageTint = .systemGreen
+                content.imageProperties.tintColor = .systemGreen
             } else {
                 content.text = recipient.entry
                 content.secondaryText = "PgpRecipientKeyMissing".localize()
                 content.image = UIImage(systemName: "exclamationmark.triangle.fill")
-                content.imageTint = .systemOrange
+                content.imageProperties.tintColor = .systemOrange
             }
         case .otherKeys:
-            configure(content, for: overview.otherKeys[indexPath.row])
+            configure(&content, for: overview.otherKeys[indexPath.row])
             content.image = UIImage(systemName: "key")
-            content.imageTint = .secondaryLabel
+            content.imageProperties.tintColor = .secondaryLabel
         case .actions:
             switch actions[indexPath.row] {
             case .updateFromStore:
                 content.text = "PgpUpdateFromPasswordStore".localize()
-                content.textColor = .systemBlue
+                content.textProperties.color = .systemBlue
             case .importKey:
                 content.text = "PgpImportKey".localize()
-                content.textColor = .systemBlue
+                content.textProperties.color = .systemBlue
             case .removeAll:
                 content.text = "RemovePgpKeys".localize()
-                content.textColor = .systemRed
+                content.textProperties.color = .systemRed
             }
         }
+        cell.contentConfiguration = content
         return cell
     }
 
-    private func configure(_ content: Content, for key: PGPKeyOverview.Key) {
+    private func configure(_ content: inout UIListContentConfiguration, for key: PGPKeyOverview.Key) {
         content.text = key.userIDs.first ?? key.formattedLongKeyID
         content.secondaryText = key.formattedLongKeyID
-        content.cell.detailTextLabel?.font = .monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .regular)
-    }
-
-    /// Fills a subtitle cell (the app still supports iOS 13, before content configurations).
-    private final class Content {
-        let cell: UITableViewCell
-
-        init(cell: UITableViewCell) {
-            self.cell = cell
-            cell.textLabel?.numberOfLines = 0
-            cell.detailTextLabel?.numberOfLines = 0
-            cell.detailTextLabel?.textColor = .secondaryLabel
-        }
-
-        var text: String? {
-            get { cell.textLabel?.text }
-            set { cell.textLabel?.text = newValue }
-        }
-
-        var secondaryText: String? {
-            get { cell.detailTextLabel?.text }
-            set { cell.detailTextLabel?.text = newValue }
-        }
-
-        var textColor: UIColor? {
-            get { cell.textLabel?.textColor }
-            set { cell.textLabel?.textColor = newValue }
-        }
-
-        var image: UIImage? {
-            get { cell.imageView?.image }
-            set { cell.imageView?.image = newValue }
-        }
-
-        var imageTint: UIColor? {
-            get { cell.imageView?.tintColor }
-            set { cell.imageView?.tintColor = newValue }
-        }
+        content.secondaryTextProperties.font = .monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .regular)
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
