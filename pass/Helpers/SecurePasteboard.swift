@@ -8,36 +8,18 @@
 
 import UIKit
 
+import passKit
+
+/// Copies secrets to this device's clipboard only, for a limited time (see `Utils.copySecretToPasteboard`).
 class SecurePasteboard {
     static let shared = SecurePasteboard()
 
-    private var backgroundTaskID = UIBackgroundTaskIdentifier.invalid
-
-    func copy(textToCopy: String?, expirationTime: Double = 45) {
-        // copy to the pasteboard
-        UIPasteboard.general.string = textToCopy ?? ""
-
-        // clean the pasteboard after expirationTime
+    func copy(textToCopy: String?, expirationTime: Double = Utils.secretPasteboardLifetime) {
+        let text = textToCopy ?? ""
         guard expirationTime > 0 else {
+            UIPasteboard.general.setItems([["public.utf8-plain-text": text]], options: [.localOnly: true])
             return
         }
-
-        // exit the existing background task, if any
-        if backgroundTaskID != UIBackgroundTaskIdentifier.invalid {
-            UIApplication.shared.endBackgroundTask(UIBackgroundTaskIdentifier.invalid)
-            backgroundTaskID = UIBackgroundTaskIdentifier.invalid
-        }
-
-        backgroundTaskID = UIApplication.shared.beginBackgroundTask { [weak self] in
-            UIPasteboard.general.string = ""
-            UIApplication.shared.endBackgroundTask(UIBackgroundTaskIdentifier.invalid)
-            self?.backgroundTaskID = UIBackgroundTaskIdentifier.invalid
-        }
-
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + expirationTime) { [weak self] in
-            UIPasteboard.general.string = ""
-            UIApplication.shared.endBackgroundTask(UIBackgroundTaskIdentifier.invalid)
-            self?.backgroundTaskID = UIBackgroundTaskIdentifier.invalid
-        }
+        Utils.copySecretToPasteboard(text, lifetime: expirationTime)
     }
 }

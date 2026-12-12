@@ -7,11 +7,23 @@
 //
 
 public enum Utils {
+    /// How long a copied secret stays on the clipboard.
+    public static let secretPasteboardLifetime: TimeInterval = 45
+
+    /// Copies a secret to this device's clipboard only: never to other devices through Universal
+    /// Clipboard, and removed by iOS after `lifetime` seconds, even if the app is no longer running.
+    public static func copySecretToPasteboard(_ secret: String, lifetime: TimeInterval = secretPasteboardLifetime) {
+        UIPasteboard.general.setItems(
+            [["public.utf8-plain-text": secret]],
+            options: [.localOnly: true, .expirationDate: Date(timeIntervalSinceNow: lifetime)]
+        )
+    }
+
     public static func copyToPasteboard(textToCopy: String?) {
-        guard textToCopy != nil else {
+        guard let textToCopy else {
             return
         }
-        UIPasteboard.general.string = textToCopy
+        copySecretToPasteboard(textToCopy)
     }
 
     public static func attributedPassword(plainPassword: String) -> NSAttributedString {
