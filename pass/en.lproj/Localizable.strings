@@ -434,3 +434,6 @@ Finally, copy them to a location accessible by the Files app.";
 // Quiet sync
 "SyncingQuietly" = "Syncing…";
 "QuietSyncFailed" = "Sync failed. Pull down to retry.";
+
+// Swipe to delete
+"DeletePasswordFromList."           = "%@ is deleted from this iPhone and removed from the repository with the next sync.";

@@ -336,6 +336,50 @@ extension PasswordNavigationViewController: UITableViewDelegate {
         searchController.isActive = false
     }
 
+    /// Swipe left on an entry to delete it. Deleting needs no decryption, so no key or token is asked for;
+    /// a confirmation is. Folders are not offered: they go away with their last entry.
+    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard let entry = dataSource?.getPasswordTableEntry(at: indexPath), !entry.isDir else {
+            return nil
+        }
+        let delete = UIContextualAction(style: .destructive, title: "Delete".localize()) { [weak self] _, _, completion in
+            self?.confirmDeletion(of: entry, sourceView: tableView.cellForRow(at: indexPath) ?? tableView, completion: completion)
+        }
+        delete.image = UIImage(systemName: "trash")
+        let configuration = UISwipeActionsConfiguration(actions: [delete])
+        // A full swipe only opens the action; deleting always takes the confirmation.
+        configuration.performsFirstActionWithFullSwipe = false
+        return configuration
+    }
+
+    private func confirmDeletion(of entry: PasswordTableEntry, sourceView: UIView, completion: @escaping (Bool) -> Void) {
+        let name = entry.categoryText.isEmpty ? entry.title : "\(entry.categoryText) > \(entry.title)"
+        let alert = UIAlertController(
+            title: "DeletePassword?".localize(),
+            message: "DeletePasswordFromList.".localize(name),
+            preferredStyle: .actionSheet
+        )
+        alert.addAction(
+            UIAlertAction(title: "Delete".localize(), style: .destructive) { [weak self] _ in
+                do {
+                    try PasswordStore.shared.delete(passwordEntity: entry.passwordEntity)
+                    completion(true)
+                } catch {
+                    completion(false)
+                    if let self {
+                        Utils.alert(title: "Error".localize(), message: error.localizedDescription, controller: self)
+                    }
+                }
+            }
+        )
+        alert.addAction(UIAlertAction(title: "Cancel".localize(), style: .cancel) { _ in
+            completion(false)
+        })
+        alert.popoverPresentationController?.sourceView = sourceView
+        alert.popoverPresentationController?.sourceRect = sourceView.bounds
+        (presentedViewController ?? self).present(alert, animated: true)
+    }
+
     func showDir(in entry: PasswordTableEntry) {
         let passwordNavigationViewController = UIStoryboard.passwordNavigationViewController
         passwordNavigationViewController.parentPasswordEntity = entry.passwordEntity

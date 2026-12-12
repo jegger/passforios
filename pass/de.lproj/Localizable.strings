@@ -433,3 +433,6 @@ wird überprüft, dass nicht aus Versehen der Unterschlüssel für Authentifizie
 // Quiet sync
 "SyncingQuietly" = "Synchronisiere…";
 "QuietSyncFailed" = "Synchronisieren fehlgeschlagen. Zum Wiederholen nach unten ziehen.";
+
+// Swipe to delete
+"DeletePasswordFromList."           = "%@ wird von diesem iPhone gelöscht und beim nächsten Sync aus dem Repository entfernt.";
