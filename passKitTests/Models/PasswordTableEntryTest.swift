@@ -42,4 +42,29 @@ final class PasswordTableEntryTest: XCTestCase {
             }
         }
     }
+
+    private func rank(_ path: String, _ search: String) -> Int? {
+        PasswordTableEntry.searchRank(name: (path as NSString).lastPathComponent, nameWithCategory: path, searchText: search)
+    }
+
+    func testSearchNeedsEveryWord() {
+        XCTAssertNotNil(rank("websites/foo.com/jegger", "foo jegger"))
+        XCTAssertNotNil(rank("websites/foo.com/jegger", "jegger   WEBSITES"))
+        XCTAssertNil(rank("websites/foo.com/jegger", "foo bar"))
+        XCTAssertNil(rank("websites/foo.com/jegger", "   "))
+    }
+
+    func testSearchIgnoresCaseAndAccents() {
+        XCTAssertNotNil(rank("bank/Zürcher Kantonalbank", "zurcher"))
+        XCTAssertNotNil(rank("bank/zurcher", "ZÜRCHER"))
+    }
+
+    func testSearchRanksNameMatchesBeforeFolderMatches() {
+        XCTAssertEqual(rank("mail/github", "github"), 0)
+        XCTAssertEqual(rank("mail/github.com", "github"), 1)
+        XCTAssertEqual(rank("mail/www.github.com", "github"), 2)
+        XCTAssertEqual(rank("mail/github work", "work github"), 3)
+        XCTAssertEqual(rank("github/personal", "github"), 4)
+        XCTAssertEqual(rank("github/personal", "github personal"), 4)
+    }
 }

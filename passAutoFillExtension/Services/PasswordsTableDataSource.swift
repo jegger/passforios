@@ -61,7 +61,7 @@ class PasswordsTableDataSource: NSObject, UITableViewDataSource {
             return
         }
 
-        filteredPasswordsTableEntries = passwordTableEntries.filter { $0.matches(text) }
+        filteredPasswordsTableEntries = PasswordTableEntry.searchResults(in: passwordTableEntries, for: text)
         showSuggestion = false
     }
 

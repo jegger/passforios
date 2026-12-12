@@ -67,11 +67,9 @@ class PasswordNavigationDataSource: NSObject, UITableViewDataSource {
             return
         }
 
-        filteredSections = sections.map { section in
-            let entries = section.entries.filter { $0.matches(text) }
-            return Section(title: section.title, entries: entries)
-        }
-        .filter { !$0.entries.isEmpty }
+        // Search results are one list, best matches first (see PasswordTableEntry.searchRank).
+        let ranked = PasswordTableEntry.searchResults(in: sections.flatMap(\.entries), for: text)
+        filteredSections = ranked.isEmpty ? [] : [Section(title: "", entries: ranked)]
     }
 
     func showUnsyncedTableEntries() {
