@@ -7,7 +7,7 @@
 */
 
 // General
-"PassForIos"    = "Pass per iOS";
+"PassForIos"    = "MulePass";
 "PasswordStore" = "Password Store";
 "Passphrase"    = "Password";
 "Password"      = "Password";
@@ -187,10 +187,10 @@
 "JustNow"   = "Adesso";
 
 // Commit messages
-"AddPassword."     = "Aggiunta password per %@ con Pass per iOS.";
-"RemovePassword."  = "Rimossa password per %@ con Pass per iOS.";
-"EditPassword."    = "Modificata password per %@ con Pass per iOS.";
-"RenamePassword."  = "Rinominato %@ a %@ con Pass per iOS.";
+"AddPassword."     = "Aggiunta password per %@ con MulePass.";
+"RemovePassword."  = "Rimossa password per %@ con MulePass.";
+"EditPassword."    = "Modificata password per %@ con MulePass.";
+"RenamePassword."  = "Rinominato %@ a %@ con MulePass.";
 
 // Menu buttons
 "Ok"        = "OK";

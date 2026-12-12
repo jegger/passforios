@@ -80,8 +80,8 @@
 /* Class = "UILabel"; text = "Select file ..."; ObjectID = "Ka2-8Z-fwx"; */
 "Ka2-8Z-fwx.text" = "Scegli file ...";
 
-/* Class = "UILabel"; text = "Edit password for baidu.com using Pass for iOS."; ObjectID = "L1p-Dm-Mnh"; */
-"L1p-Dm-Mnh.text" = "Modifica password per baidu.com con Pass per iOS.";
+/* Class = "UILabel"; text = "Edit password for baidu.com using MulePass."; ObjectID = "L1p-Dm-Mnh"; */
+"L1p-Dm-Mnh.text" = "Modifica password per baidu.com con MulePass.";
 
 /* Class = "UILabel"; text = "Password"; ObjectID = "LfQ-Af-j2O"; */
 "LfQ-Af-j2O.text" = "Password";
