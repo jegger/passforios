@@ -420,17 +420,26 @@ public class PasswordStore {
     }
 
     public func encrypt(password: Password, keyID: String? = nil) throws -> Data {
-        let encryptedDataPath = password.fileURL(in: storeURL)
-        if Defaults.isEnableGPGIDOn, let keyID {
-            return try PGPAgent.shared.encrypt(plainData: password.plainData, keyID: keyID)
-        }
+        let recipients = gpgRecipients(for: password)
         // A store shared by several keys (one per line in .gpg-id) is always encrypted to all of them,
-        // whatever the .gpg-id setting, so that no key holder loses access to an entry saved here.
-        let recipients = findGPGRecipients(from: encryptedDataPath, in: storeURL)
-        if Defaults.isEnableGPGIDOn || recipients.count > 1 {
+        // whatever the .gpg-id setting, and never to a single key picked by the user.
+        if recipients.count > 1 {
             return try PGPAgent.shared.encrypt(plainData: password.plainData, recipients: recipients)
         }
+        // A key the user picked after the .gpg-id key was not found.
+        if let keyID {
+            return try PGPAgent.shared.encrypt(plainData: password.plainData, keyID: keyID)
+        }
+        if !recipients.isEmpty {
+            return try PGPAgent.shared.encrypt(plainData: password.plainData, recipients: recipients)
+        }
+        // No .gpg-id in the store: the first key, as before.
         return try PGPAgent.shared.encrypt(plainData: password.plainData)
+    }
+
+    /// The recipients of the nearest `.gpg-id` above the password's file.
+    public func gpgRecipients(for password: Password) -> [String] {
+        findGPGRecipients(forEntryPath: password.path, in: storeURL)
     }
 
     public func removeGitSSHKeys() {
@@ -486,19 +495,20 @@ func findGPGID(from url: URL) -> String {
     return (try? String(contentsOf: path))?.trimmed ?? ""
 }
 
-/// The recipients of the nearest `.gpg-id` at or above `url`, looking no higher than the store's root.
-func findGPGRecipients(from url: URL, in storeURL: URL) -> [String] {
-    let root = storeURL.standardizedFileURL.path
-    var directory = url.standardizedFileURL.deletingLastPathComponent()
-    while directory.path.hasPrefix(root) {
+/// The recipients of the nearest `.gpg-id` with entries in the directories of `entryPath` (relative to the
+/// store), up to the store's root. Walks the relative path only: comparing absolute paths breaks on iOS,
+/// where `/private/var/...` and `/var/...` name the same app group container.
+func findGPGRecipients(forEntryPath entryPath: String, in storeURL: URL) -> [String] {
+    let directories = entryPath.split(separator: "/").map(String.init).dropLast()
+    for depth in stride(from: directories.count, through: 0, by: -1) {
+        let directory = directories.prefix(depth).reduce(storeURL) { $0.appendingPathComponent($1, isDirectory: true) }
         let file = directory.appendingPathComponent(".gpg-id")
         if let content = try? String(contentsOf: file, encoding: .utf8) {
-            return GPGRecipients.parse(gpgIDFileContent: content)
+            let recipients = GPGRecipients.parse(gpgIDFileContent: content)
+            if !recipients.isEmpty {
+                return recipients
+            }
         }
-        if directory.path == root {
-            break
-        }
-        directory = directory.deletingLastPathComponent()
     }
     return []
 }

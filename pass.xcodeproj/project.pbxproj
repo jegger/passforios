@@ -237,6 +237,7 @@
 		C0DE0000000000000000000C /* StorePublicKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000B /* StorePublicKeys.swift */; };
 		C0DE0000000000000000000E /* StorePublicKeysTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000D /* StorePublicKeysTest.swift */; };
 		C0DE00000000000000000010 /* StorePublicKeysViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000F /* StorePublicKeysViewController.swift */; };
+		C0DE00000000000000000012 /* PasswordStoreRecipientsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000011 /* PasswordStoreRecipientsTest.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -554,6 +555,7 @@
 		C0DE0000000000000000000B /* StorePublicKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeys.swift; sourceTree = "<group>"; };
 		C0DE0000000000000000000D /* StorePublicKeysTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeysTest.swift; sourceTree = "<group>"; };
 		C0DE0000000000000000000F /* StorePublicKeysViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeysViewController.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000011 /* PasswordStoreRecipientsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordStoreRecipientsTest.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -778,6 +780,7 @@
 				DC6474602D46A8F2004B4BBC /* GitRepositoryTest.swift */,
 				30695E2424FAEF2600C9D46E /* GitCredentialTest.swift */,
 				9ADC954024418A5F0005402E /* PasswordStoreTest.swift */,
+				C0DE00000000000000000011 /* PasswordStoreRecipientsTest.swift */,
 				A2699ACE24027D9500F36323 /* PasswordTableEntryTest.swift */,
 				30B0485F209A5141001013CA /* PasswordTest.swift */,
 			);
@@ -1703,6 +1706,7 @@
 				8A4716712F5EF7A900C7A64D /* PersistenceControllerTest.swift in Sources */,
 				301F646D216166AA0071A4CE /* AdditionFieldTest.swift in Sources */,
 				9ADC954124418A5F0005402E /* PasswordStoreTest.swift in Sources */,
+				C0DE00000000000000000012 /* PasswordStoreRecipientsTest.swift in Sources */,
 				30BAC8CB22E3BB6C00438475 /* DictBasedKeychain.swift in Sources */,
 				DC6474612D46A8F8004B4BBC /* GitRepositoryTest.swift in Sources */,
 				A2699ACF24027D9500F36323 /* PasswordTableEntryTest.swift in Sources */,
