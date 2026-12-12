@@ -114,11 +114,11 @@ final class GPGMultiRecipientTest: XCTestCase {
         XCTAssertEqual(try OpenPGPKeyPackets.sessionKeyPackets(in: binary(encrypted)).count, 2)
     }
 
-    func testSingleRecipientKeepsLegacyFallbackToOnlyKey() throws {
+    func testSingleUnmatchedRecipientIsRefusedNotReplacedByOnlyKey() throws {
         let encryptor = try agent(publicKeys: PGP_RSA2048_PUBLIC_KEY, privateKeys: PGP_RSA2048_PRIVATE_KEY)
-        let encrypted = try encryptor.encrypt(plainData: testData, recipients: ["someone@example.com"])
-        XCTAssertEqual(try OpenPGPKeyPackets.sessionKeyPackets(in: binary(encrypted)).count, 1)
-        XCTAssertEqual(try encryptor.decrypt(encryptedData: encrypted, keyID: RSA2048.fingerprint) { _ in "passforios" }, testData)
+        XCTAssertThrowsError(try encryptor.encrypt(plainData: testData, recipients: ["someone@example.com"])) {
+            XCTAssertEqual($0 as? AppError, AppError.pgpPublicKeyNotFound(keyID: "someone@example.com"))
+        }
     }
 
     // MARK: - Choosing the tapped token's key packet

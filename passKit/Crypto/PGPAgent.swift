@@ -101,25 +101,20 @@ public class PGPAgent {
     }
 
     /// Encrypts to every recipient (as listed in a `.gpg-id`), one key packet per recipient. Refuses with
-    /// `pgpPublicKeyNotFound` if the public key of any recipient has not been imported.
-    ///
-    /// For compatibility with single-key setups, a lone recipient that matches no key still encrypts to
-    /// the only imported key, as `encrypt(plainData:keyID:)` does.
+    /// `pgpPublicKeyNotFound` if the public key of any recipient has not been imported, and with
+    /// `encryptionRecipients` if the message does not carry exactly one key packet per recipient.
     public func encrypt(plainData: Data, recipients: [String]) throws -> Data {
-        guard let firstRecipient = recipients.first else {
-            return try encrypt(plainData: plainData)
+        guard !recipients.isEmpty else {
+            throw AppError.encryptionRecipients(message: "No recipients to encrypt to.")
         }
         try checkAndInit()
         guard let pgpInterface, let armoredPublicKeys: String = keyStore.get(for: PGPKey.PUBLIC.getKeychainKey()) else {
             throw AppError.encryption
         }
-        let fingerprints: [String]
-        do {
-            fingerprints = try GPGRecipients.fingerprints(for: recipients, inArmoredKeys: armoredPublicKeys)
-        } catch where recipients.count == 1 {
-            return try encrypt(plainData: plainData, keyID: firstRecipient)
-        }
-        return try pgpInterface.encrypt(plainData: plainData, keyIDs: fingerprints)
+        let fingerprints = try GPGRecipients.fingerprints(for: recipients, inArmoredKeys: armoredPublicKeys)
+        let encrypted = try pgpInterface.encrypt(plainData: plainData, keyIDs: fingerprints)
+        try GPGRecipients.verifySessionKeyPackets(in: encrypted, recipientFingerprints: fingerprints, armoredKeys: armoredPublicKeys)
+        return encrypted
     }
 
     public func decrypt(encryptedData: Data, requestPGPKeyPassphrase: (String) -> String) throws -> Data? {

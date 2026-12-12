@@ -29,6 +29,8 @@ public enum AppError: Error, Equatable {
     case wrongPasswordFilename
     case decryption
     case encryption
+    /// The encrypted message does not match the recipients of `.gpg-id`; nothing was saved.
+    case encryptionRecipients(message: String)
     case encoding
     case other(message: String)
 }
@@ -61,7 +63,7 @@ extension AppError: LocalizedError {
             return localizationKey.localize(keyID)
         case let .yubiKey(error):
             return error.errorDescription
-        case let .other(message):
+        case let .encryptionRecipients(message), let .other(message):
             return message.localize()
         default:
             return localizationKey.localize()

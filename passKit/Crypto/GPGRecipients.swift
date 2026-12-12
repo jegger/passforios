@@ -64,4 +64,33 @@ public enum GPGRecipients {
         }
         return key.users.contains { $0.userID.localizedCaseInsensitiveContains(spec) }
     }
+
+    /// Checks that `message` carries exactly one public-key encrypted session key per recipient (to the
+    /// recipient's primary key or one of its subkeys) and no other, so that no recipient is dropped silently.
+    public static func verifySessionKeyPackets(in message: Data, recipientFingerprints: [String], armoredKeys: String) throws {
+        guard let binary = createPGPMessage(from: message)?.getBinary() else {
+            throw AppError.encryptionRecipients(message: "The encrypted message cannot be read.")
+        }
+        let packetKeyIDs = try OpenPGPKeyPackets.sessionKeyPackets(in: binary).map(\.keyIDHex)
+        let keys = try publicKeys(fromArmored: armoredKeys)
+        var unclaimed = packetKeyIDs
+        for fingerprint in recipientFingerprints {
+            guard let key = keys.first(where: { $0.fingerprint.description.uppercased() == fingerprint.uppercased() }) else {
+                throw AppError.pgpPublicKeyNotFound(keyID: fingerprint)
+            }
+            let keyIDs = Set(([key.fingerprint] + key.subKeys.map(\.fingerprint)).map { String($0.description.uppercased().suffix(16)) })
+            let matching = unclaimed.indices.filter { keyIDs.contains(unclaimed[$0]) }
+            guard matching.count == 1 else {
+                throw AppError.encryptionRecipients(
+                    message: "The password would be encrypted \(matching.count) times to key \(fingerprint) instead of once (key packets: \(packetKeyIDs.joined(separator: ", "))). It was not saved."
+                )
+            }
+            unclaimed.remove(at: matching[0])
+        }
+        guard unclaimed.isEmpty else {
+            throw AppError.encryptionRecipients(
+                message: "The password would be encrypted to keys not in .gpg-id (\(unclaimed.joined(separator: ", "))). It was not saved."
+            )
+        }
+    }
 }

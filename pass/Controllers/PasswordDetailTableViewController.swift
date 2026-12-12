@@ -217,7 +217,8 @@ class PasswordDetailTableViewController: UITableViewController, UIGestureRecogni
             tableView.reloadData()
             SVProgressHUD.showSuccess(withStatus: "Success".localize())
             SVProgressHUD.dismiss(withDelay: 1)
-        } catch let AppError.pgpPublicKeyNotFound(keyID: key) {
+        } catch let AppError.pgpPublicKeyNotFound(keyID: key) where passwordStore.gpgRecipients(for: password).count <= 1 {
+            // Picking another key is offered only for a single recipient: a shared store must be encrypted to all.
             DispatchQueue.main.async {
                 // alert: cancel or select keys
                 SVProgressHUD.dismiss()

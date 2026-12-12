@@ -15,7 +15,8 @@ func encryptPassword(in controller: UIViewController, with password: Password, k
             DispatchQueue.main.async {
                 completion()
             }
-        } catch let AppError.pgpPublicKeyNotFound(keyID: key) {
+        } catch let AppError.pgpPublicKeyNotFound(keyID: key) where PasswordStore.shared.gpgRecipients(for: password).count <= 1 {
+            // Picking another key is offered only for a single recipient: a shared store must be encrypted to all.
             DispatchQueue.main.async {
                 let alert = UIAlertController(title: "Cannot Encrypt Password", message: AppError.pgpPublicKeyNotFound(keyID: key).localizedDescription, preferredStyle: .alert)
                 alert.addAction(UIAlertAction.cancelAndPopView(controller: controller))
