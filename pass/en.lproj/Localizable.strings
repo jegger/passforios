@@ -380,3 +380,20 @@ Finally, copy them to a location accessible by the Files app.";
 "StoreKeysUnreadable"              = "Unreadable files";
 "StoreKeysConfirmTitle"            = "Fingerprints Checked?";
 "StoreKeysConfirmMessage."         = "Import %d public key(s)? Only do this if the fingerprints match those shown by \"gpg --fingerprint\" on a trusted computer. Existing PGP keys in the app are replaced and the YubiKey/hardware token mode is turned on.";
+
+// SSH key row and menu
+"SshKey"                      = "SSH Key";
+"SshKeyNotSetUp"              = "Not set up";
+"SetUpSshKey"                 = "Set Up SSH Key";
+"CurrentSshKey"               = "SSH Key";
+"UseThisSshKey"               = "Use This Key";
+"ReplaceSshKeyMenu"           = "Replace Key…";
+"ReplaceSshKeyMenuTitle"      = "Replace SSH Key With";
+"RemoveSshKey"                = "Remove Key";
+"RemoveSshKeyExplanation."    = "The SSH key is deleted from this iPhone. Git falls back to password authentication.";
+"SshKeySourceGenerated"       = "Generated on this iPhone";
+"SshKeySourceURL"             = "Imported from a URL";
+"SshKeySourceArmor"           = "Imported as text";
+"SshKeySourceFile"            = "Imported from a file";
+"SshKeySourceFileSharing"     = "Imported via file sharing";
+"SshKeySourceImported"        = "Imported";

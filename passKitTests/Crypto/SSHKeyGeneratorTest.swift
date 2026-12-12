@@ -29,6 +29,19 @@ final class SSHKeyGeneratorTest: XCTestCase {
         XCTAssertEqual(reencoded.publicKey, sshKeygenPublicKey)
     }
 
+    func testDerivesPublicKeyLineFromPrivateKey() throws {
+        XCTAssertEqual(try SSHKeyGenerator.publicKeyLine(fromPrivateKey: sshKeygenPrivateKey), sshKeygenPublicKey)
+    }
+
+    func testFingerprintMatchesSSHKeygen() {
+        // `ssh-keygen -lf`: 256 SHA256:hvuhEQFyn7Y8rFtpyK3sl5zuTMr70juHk7ibDNrA7oY pass-iphone-fixture (ED25519)
+        XCTAssertEqual(
+            SSHKeyGenerator.info(ofPublicKeyLine: sshKeygenPublicKey),
+            SSHKeyGenerator.PublicKeyInfo(type: "ED25519", fingerprint: "SHA256:hvuhEQFyn7Y8rFtpyK3sl5zuTMr70juHk7ibDNrA7oY", comment: "pass-iphone-fixture")
+        )
+        XCTAssertNil(SSHKeyGenerator.info(ofPublicKeyLine: "not a key"))
+    }
+
     func testEncodesExactlyLikeSSHKeygen() throws {
         let (key, comment) = try SSHKeyGenerator.parse(privateKey: sshKeygenPrivateKey)
         let reencoded = SSHKeyGenerator.encode(privateKey: key, comment: comment, checkInt: 0x4FFC_70DE)

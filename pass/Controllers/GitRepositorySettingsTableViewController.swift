@@ -69,8 +69,7 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // Grey out ssh option if ssh_key is not present.
-        sshLabel?.isEnabled = keychain.contains(key: SSHKey.PRIVATE.getKeychainKey())
+        updateSSHKeyCell()
         updateAuthenticationMethodCheckView(for: gitAuthenticationMethod)
     }
 
@@ -95,11 +94,10 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
         if cell == authPasswordCell {
             gitAuthenticationMethod = .password
         } else if cell == authSSHKeyCell {
-            if !keychain.contains(key: SSHKey.PRIVATE.getKeychainKey()) {
-                Utils.alert(title: "CannotSelectSshKey".localize(), message: "PleaseSetupSshKeyFirst.".localize(), controller: self)
-                gitAuthenticationMethod = .password
-            } else {
+            if hasSSHKey {
                 gitAuthenticationMethod = .key
+            } else {
+                showSSHKeySetupSheet(title: "SetUpSshKey".localize())
             }
         }
         tableView.deselectRow(at: indexPath, animated: true)
@@ -270,7 +268,7 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
                     Defaults.gitSSHKeySource = type(of: keyImporter).keySource
                     self.keychain.removeContent(for: SSHKeyGenerator.publicKeyKeychainKey)
                     self.gitAuthenticationMethod = .key
-                    self.sshLabel?.isEnabled = true
+                    self.updateSSHKeyCell()
                 }
             } catch {
                 DispatchQueue.main.async {
@@ -282,8 +280,65 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
 
     // MARK: - SSH Key Generated on This iPhone
 
+    private var hasSSHKey: Bool {
+        keychain.contains(key: SSHKey.PRIVATE.getKeychainKey())
+    }
+
+    /// The public key of a key generated here, or worked out from an imported OpenSSH Ed25519 key.
     private var storedSSHPublicKey: String? {
-        keychain.get(for: SSHKeyGenerator.publicKeyKeychainKey)
+        if let publicKey: String = keychain.get(for: SSHKeyGenerator.publicKeyKeychainKey) {
+            return publicKey
+        }
+        guard let privateKey: String = keychain.get(for: SSHKey.PRIVATE.getKeychainKey()) else {
+            return nil
+        }
+        return try? SSHKeyGenerator.publicKeyLine(fromPrivateKey: privateKey)
+    }
+
+    private var sshKeySourceDescription: String {
+        switch Defaults.gitSSHKeySource {
+        case .generated: return "SshKeySourceGenerated".localize()
+        case .url: return "SshKeySourceURL".localize()
+        case .armor: return "SshKeySourceArmor".localize()
+        case .file: return "SshKeySourceFile".localize()
+        case .itunes: return "SshKeySourceFileSharing".localize()
+        case .none, .passwordStore: return "SshKeySourceImported".localize()
+        }
+    }
+
+    /// What the SSH key row and the key's menu say about the key: type, fingerprint, comment and origin.
+    /// The row shortens the fingerprint; the menu shows it whole, so it can be compared with `ssh-keygen -l`.
+    private func sshKeyDetails(full: Bool) -> String {
+        guard hasSSHKey else {
+            return "SshKeyNotSetUp".localize()
+        }
+        var lines: [String] = []
+        if let publicKey = storedSSHPublicKey, let info = SSHKeyGenerator.info(ofPublicKeyLine: publicKey) {
+            let fingerprint = full ? info.fingerprint : String(info.fingerprint.prefix(17)) + "…"
+            lines.append("\(info.type) \(fingerprint)")
+            if full, !info.comment.isEmpty {
+                lines.append(info.comment)
+            }
+        }
+        lines.append(sshKeySourceDescription)
+        return lines.joined(separator: "\n")
+    }
+
+    private func updateSSHKeyCell() {
+        let text = NSMutableAttributedString(
+            string: "SshKey".localize(),
+            attributes: [.font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.label]
+        )
+        text.append(NSAttributedString(
+            string: "\n" + sshKeyDetails(full: false),
+            attributes: [.font: UIFont.preferredFont(forTextStyle: .footnote), .foregroundColor: UIColor.secondaryLabel]
+        ))
+        sshLabel?.numberOfLines = 0
+        sshLabel?.attributedText = text
+        // Grey out the ssh option if no key is present.
+        sshLabel?.alpha = hasSSHKey ? 1 : 0.5
+        tableView.beginUpdates()
+        tableView.endUpdates()
     }
 
     private func generateSSHKey() {
@@ -314,7 +369,7 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
         passwordStore.gitSSHPrivateKeyPassphrase = ""
         Defaults.gitSSHKeySource = .generated
         gitAuthenticationMethod = .key
-        sshLabel?.isEnabled = true
+        updateSSHKeyCell()
 
         let alert = UIAlertController(
             title: "SshKeyGenerated".localize(),
@@ -356,25 +411,60 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
 
     // MARK: - Helper Functions
 
+    /// With a key set up, the menu is about that key; without one, it offers the ways to set one up.
     private func showSSHKeyActionSheet() {
-        let optionMenu = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
-        optionMenu.addAction(
-            UIAlertAction(title: "GenerateSshKeyOnDevice".localize(), style: .default) { _ in
-                self.generateSSHKey()
-            }
-        )
+        guard hasSSHKey else {
+            showSSHKeySetupSheet(title: "SetUpSshKey".localize())
+            return
+        }
+        let menu = UIAlertController(title: "CurrentSshKey".localize(), message: sshKeyDetails(full: true), preferredStyle: .actionSheet)
+        if gitAuthenticationMethod != .key {
+            menu.addAction(
+                UIAlertAction(title: "UseThisSshKey".localize(), style: .default) { _ in
+                    self.gitAuthenticationMethod = .key
+                }
+            )
+        }
         if storedSSHPublicKey != nil {
-            optionMenu.addAction(
+            menu.addAction(
                 UIAlertAction(title: "ShareSshPublicKey".localize(), style: .default) { _ in
                     self.shareSSHPublicKey()
                 }
             )
-            optionMenu.addAction(
+            menu.addAction(
                 UIAlertAction(title: "CopySshPublicKey".localize(), style: .default) { _ in
                     self.copySSHPublicKey()
                 }
             )
         }
+        menu.addAction(
+            UIAlertAction(title: "ReplaceSshKeyMenu".localize(), style: .default) { _ in
+                self.showSSHKeySetupSheet(title: "ReplaceSshKeyMenuTitle".localize())
+            }
+        )
+        menu.addAction(
+            UIAlertAction(title: "RemoveSshKey".localize(), style: .destructive) { _ in
+                let alert = UIAlertController.removeConfirmationAlert(title: "RemoveSshKey".localize(), message: "RemoveSshKeyExplanation.".localize()) { _ in
+                    self.passwordStore.removeGitSSHKeys()
+                    self.gitAuthenticationMethod = .password
+                    self.updateSSHKeyCell()
+                }
+                self.present(alert, animated: true, completion: nil)
+            }
+        )
+        menu.addAction(UIAlertAction.cancel())
+        menu.popoverPresentationController?.sourceView = authSSHKeyCell
+        menu.popoverPresentationController?.sourceRect = authSSHKeyCell.bounds
+        present(menu, animated: true)
+    }
+
+    private func showSSHKeySetupSheet(title: String) {
+        let optionMenu = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
+        optionMenu.addAction(
+            UIAlertAction(title: "GenerateSshKeyOnDevice".localize(), style: .default) { _ in
+                self.generateSSHKey()
+            }
+        )
         optionMenu.addAction(
             UIAlertAction(title: SSHKeyURLImportTableViewController.menuLabel, style: .default) { _ in
                 self.performSegue(withIdentifier: "setGitSSHKeyByURLSegue", sender: self)
@@ -407,19 +497,6 @@ class GitRepositorySettingsTableViewController: UITableViewController, PasswordA
             )
         }
 
-        if Defaults.gitSSHKeySource != nil {
-            optionMenu.addAction(
-                UIAlertAction(title: "RemoveSShKeys".localize(), style: .destructive) { _ in
-                    let alert = UIAlertController.removeConfirmationAlert(title: "RemoveSShKeys".localize(), message: "") { _ in
-                        self.passwordStore.removeGitSSHKeys()
-                        Defaults.gitSSHKeySource = nil
-                        self.sshLabel?.isEnabled = false
-                        self.gitAuthenticationMethod = .password
-                    }
-                    self.present(alert, animated: true, completion: nil)
-                }
-            )
-        }
         optionMenu.addAction(UIAlertAction.cancel())
         optionMenu.popoverPresentationController?.sourceView = authSSHKeyCell
         optionMenu.popoverPresentationController?.sourceRect = authSSHKeyCell.bounds

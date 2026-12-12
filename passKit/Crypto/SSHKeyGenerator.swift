@@ -139,6 +139,32 @@ public enum SSHKeyGenerator {
         return (key, comment)
     }
 
+    /// The public key line (`ssh-ed25519 AAAA… comment`) of an unencrypted OpenSSH Ed25519 private key.
+    public static func publicKeyLine(fromPrivateKey pem: String) throws -> String {
+        let (key, comment) = try parse(privateKey: pem)
+        let line = "\(keyType) \(publicKeyBlob(key.publicKey.rawRepresentation).base64EncodedString())"
+        return comment.isEmpty ? line : "\(line) \(comment)"
+    }
+
+    /// What a public key line says about its key, with the fingerprint as `ssh-keygen -l` prints it.
+    public struct PublicKeyInfo: Equatable {
+        /// For example `ED25519` or `RSA`.
+        public let type: String
+        /// `SHA256:` and the unpadded base64 of the key blob's SHA-256.
+        public let fingerprint: String
+        public let comment: String
+    }
+
+    public static func info(ofPublicKeyLine line: String) -> PublicKeyInfo? {
+        let parts = line.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: " ", maxSplits: 2).map(String.init)
+        guard parts.count >= 2, let blob = Data(base64Encoded: parts[1]) else {
+            return nil
+        }
+        let digest = Data(SHA256.hash(data: blob)).base64EncodedString().replacingOccurrences(of: "=", with: "")
+        let type = parts[0].hasPrefix("ssh-") ? String(parts[0].dropFirst(4)) : parts[0]
+        return PublicKeyInfo(type: type.uppercased(), fingerprint: "SHA256:\(digest)", comment: parts.count > 2 ? parts[2] : "")
+    }
+
     private static func publicKeyBlob(_ publicKey: Data) -> Data {
         var blob = Data()
         blob.appendSSHString(Data(keyType.utf8))

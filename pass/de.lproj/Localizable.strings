@@ -379,3 +379,20 @@ wird überprüft, dass nicht aus Versehen der Unterschlüssel für Authentifizie
 "StoreKeysUnreadable"              = "Unlesbare Dateien";
 "StoreKeysConfirmTitle"            = "Fingerabdrücke geprüft?";
 "StoreKeysConfirmMessage."         = "%d öffentliche(n) Schlüssel importieren? Nur wenn die Fingerabdrücke mit denen von \"gpg --fingerprint\" auf einem vertrauenswürdigen Computer übereinstimmen. Vorhandene PGP-Schlüssel der App werden ersetzt und der YubiKey-/Hardware-Token-Modus wird eingeschaltet.";
+
+// SSH key row and menu
+"SshKey"                      = "SSH-Schlüssel";
+"SshKeyNotSetUp"              = "Nicht eingerichtet";
+"SetUpSshKey"                 = "SSH-Schlüssel einrichten";
+"CurrentSshKey"               = "SSH-Schlüssel";
+"UseThisSshKey"               = "Diesen Schlüssel verwenden";
+"ReplaceSshKeyMenu"           = "Schlüssel ersetzen…";
+"ReplaceSshKeyMenuTitle"      = "SSH-Schlüssel ersetzen durch";
+"RemoveSshKey"                = "Schlüssel entfernen";
+"RemoveSshKeyExplanation."    = "Der SSH-Schlüssel wird von diesem iPhone gelöscht. Git verwendet dann wieder ein Passwort.";
+"SshKeySourceGenerated"       = "Auf diesem iPhone erzeugt";
+"SshKeySourceURL"             = "Von einer URL importiert";
+"SshKeySourceArmor"           = "Als Text importiert";
+"SshKeySourceFile"            = "Aus einer Datei importiert";
+"SshKeySourceFileSharing"     = "Über Dateifreigabe importiert";
+"SshKeySourceImported"        = "Importiert";

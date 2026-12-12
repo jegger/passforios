@@ -375,3 +375,20 @@ Infine, copiarla in una posizione a cui File abbia accesso.";
 "StoreKeysUnreadable"              = "File illeggibili";
 "StoreKeysConfirmTitle"            = "Impronte verificate?";
 "StoreKeysConfirmMessage."         = "Importare %d chiave/i pubblica/he? Fallo solo se le impronte corrispondono a quelle di \"gpg --fingerprint\" su un computer fidato. Le chiavi PGP esistenti nell'app vengono sostituite e la modalità YubiKey/token hardware viene attivata.";
+
+// SSH key row and menu
+"SshKey"                      = "SSH Key";
+"SshKeyNotSetUp"              = "Not set up";
+"SetUpSshKey"                 = "Set Up SSH Key";
+"CurrentSshKey"               = "SSH Key";
+"UseThisSshKey"               = "Use This Key";
+"ReplaceSshKeyMenu"           = "Replace Key…";
+"ReplaceSshKeyMenuTitle"      = "Replace SSH Key With";
+"RemoveSshKey"                = "Remove Key";
+"RemoveSshKeyExplanation."    = "The SSH key is deleted from this iPhone. Git falls back to password authentication.";
+"SshKeySourceGenerated"       = "Generated on this iPhone";
+"SshKeySourceURL"             = "Imported from a URL";
+"SshKeySourceArmor"           = "Imported as text";
+"SshKeySourceFile"            = "Imported from a file";
+"SshKeySourceFileSharing"     = "Imported via file sharing";
+"SshKeySourceImported"        = "Imported";
