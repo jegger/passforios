@@ -429,3 +429,7 @@ wird überprüft, dass nicht aus Versehen der Unterschlüssel für Authentifizie
 
 // Unsynced mark
 "NotSyncedYet" = "Noch nicht synchronisiert";
+
+// Quiet sync
+"SyncingQuietly" = "Synchronisiere…";
+"QuietSyncFailed" = "Synchronisieren fehlgeschlagen. Zum Wiederholen nach unten ziehen.";

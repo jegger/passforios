@@ -425,3 +425,7 @@ Infine, copiarla in una posizione a cui File abbia accesso.";
 
 // Unsynced mark
 "NotSyncedYet" = "Not synced yet";
+
+// Quiet sync
+"SyncingQuietly" = "Syncing…";
+"QuietSyncFailed" = "Sync failed. Pull down to retry.";

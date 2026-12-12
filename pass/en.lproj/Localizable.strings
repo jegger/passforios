@@ -430,3 +430,7 @@ Finally, copy them to a location accessible by the Files app.";
 
 // Unsynced mark
 "NotSyncedYet" = "Not synced yet";
+
+// Quiet sync
+"SyncingQuietly" = "Syncing…";
+"QuietSyncFailed" = "Sync failed. Pull down to retry.";

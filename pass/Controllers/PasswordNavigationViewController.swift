@@ -119,6 +119,7 @@ class PasswordNavigationViewController: UIViewController {
                 self.searchBar.becomeFirstResponder()
             }
         }
+        syncQuietlyIfDue()
     }
 
     private func configureSearchBar() {
@@ -214,6 +215,42 @@ class PasswordNavigationViewController: UIViewController {
         notificationCenter.addObserver(self, selector: #selector(actOnPossiblePasswordStoreUpdate), name: UIApplication.willEnterForegroundNotification, object: nil)
         // Sync with remote done.
         notificationCenter.addObserver(self, selector: #selector(actOnPasswordStoreSyncSucceeded), name: .passwordStoreSyncSucceeded, object: nil)
+        // Sync quietly whenever the app comes back.
+        notificationCenter.addObserver(self, selector: #selector(syncQuietlyIfDue), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    /// Pulls (and pushes local commits) without blocking the list; only the root list does it, and
+    /// only says how it went in the title's subtitle.
+    @objc
+    func syncQuietlyIfDue() {
+        guard isRootViewController(), viewIfLoaded?.window != nil else {
+            return
+        }
+        QuietSync.shared.runIfDue(
+            onStart: { [weak self] in
+                self?.showSyncStatus("SyncingQuietly".localize())
+            },
+            completion: { [weak self] error in
+                guard let self else {
+                    return
+                }
+                if error == nil {
+                    showSyncStatus(nil)
+                } else {
+                    // Kept until the next sync; pull to refresh shows the full error.
+                    showSyncStatus("QuietSyncFailed".localize())
+                }
+                configureTabBarItem()
+            }
+        )
+    }
+
+    private func showSyncStatus(_ status: String?) {
+        if #available(iOS 26.0, *) {
+            navigationItem.subtitle = status
+        } else {
+            navigationItem.prompt = status
+        }
     }
 
     @objc
@@ -490,7 +527,13 @@ extension PasswordNavigationViewController: UITabBarControllerDelegate {
 
 extension PasswordNavigationViewController: PasswordAlertPresenter {
     private func syncPasswords() {
+        guard QuietSync.shared.begin() else {
+            // A quiet sync is running; its result shows up in the list.
+            return
+        }
+        showSyncStatus(nil)
         guard PasswordStore.shared.repositoryExists() else {
+            QuietSync.shared.end()
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(800)) {
                 Utils.alert(title: "Error".localize(), message: "NoPasswordStore.".localize(), controller: self, completion: nil)
             }
@@ -508,6 +551,11 @@ extension PasswordNavigationViewController: PasswordAlertPresenter {
             )
         }
         DispatchQueue.global(qos: .userInitiated).async { [unowned self] in
+            defer {
+                DispatchQueue.main.async {
+                    QuietSync.shared.end()
+                }
+            }
             do {
                 let pullOptions = gitCredential.getCredentialOptions(passwordProvider: present)
                 try PasswordStore.shared.pullRepository(options: pullOptions) { git_transfer_progress, _ in
