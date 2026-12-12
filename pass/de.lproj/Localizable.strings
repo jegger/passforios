@@ -396,3 +396,33 @@ wird überprüft, dass nicht aus Versehen der Unterschlüssel für Authentifizie
 "SshKeySourceFile"            = "Aus einer Datei importiert";
 "SshKeySourceFileSharing"     = "Über Dateifreigabe importiert";
 "SshKeySourceImported"        = "Importiert";
+
+// PGP key screen
+"PgpKeys"                            = "PGP-Schlüssel";
+"PgpKey"                             = "PGP-Schlüssel";
+"PgpDecryptWith"                     = "Entschlüsseln mit";
+"PgpDecryptWithToken"                = "Hardware-Token (NFC)";
+"PgpDecryptWithLocalKey"             = "Privater Schlüssel auf diesem iPhone";
+"PgpNFCNotSupported"                 = "Dieses iPhone kann Tokens nicht über NFC lesen.";
+"PgpDecryptWithTokenFooter."         = "Halte beim Öffnen eines Eintrags dein Token ans iPhone. Der private Schlüssel verlässt das Token nie; auf diesem iPhone wird keiner gebraucht.";
+"PgpDecryptWithLocalKeyFooter."      = "Einträge werden mit dem privaten Schlüssel auf diesem iPhone entschlüsselt.";
+"PgpNoPrivateKeyFooter."             = "Auf diesem iPhone ist kein privater Schlüssel gespeichert. Importiere einen mit «Schlüssel importieren» oder entschlüssle mit einem Hardware-Token.";
+"PgpRecipients"                      = "Empfänger (.gpg-id)";
+"PgpRecipientsFooter."               = "Neue Einträge werden für alle diese Schlüssel verschlüsselt.";
+"PgpRecipientsMissingFooter."        = "Der öffentliche Schlüssel eines Empfängers fehlt. Einträge werden erst gespeichert, wenn er importiert ist, damit niemand den Zugriff verliert.";
+"PgpNoGPGIDFooter."                  = "Der Passwortspeicher hat noch keine .gpg-id. Richte zuerst das Passwort-Repository ein.";
+"PgpNoRecipients"                    = "Keine Empfänger";
+"PgpRecipientKeyMissing"             = "Öffentlicher Schlüssel fehlt";
+"PgpRecipientKeyMissingExplanation." = "Zu diesem .gpg-id-Eintrag gibt es auf diesem iPhone keinen öffentlichen Schlüssel. Verwende «Aus Passwortspeicher aktualisieren» oder «Schlüssel importieren».";
+"PgpOtherKeys"                       = "Weitere Schlüssel auf diesem iPhone";
+"PgpOtherKeysFooter."                = "Nicht in .gpg-id, daher nicht zum Verschlüsseln verwendet. «Aus Passwortspeicher aktualisieren» behält nur die Schlüssel des Speichers.";
+"PgpUpdateFromPasswordStore"         = "Aus Passwortspeicher aktualisieren";
+"PgpImportKey"                       = "Schlüssel importieren…";
+"PgpFingerprint"                     = "Fingerabdruck:";
+"PgpGPGIDEntry"                      = ".gpg-id-Eintrag: %@";
+"RemovePgpKeysExplanation."          = "Alle PGP-Schlüssel werden von diesem iPhone gelöscht. Die Tokens sind davon nicht betroffen.";
+"PgpModeToken"                       = "Token (NFC)";
+"PgpModeLocalKey"                    = "Schlüssel auf iPhone";
+"PgpRecipientsSummary"               = "%d Empfänger · %@";
+"PgpKeysSummary"                     = "%d Schlüssel · %@";
+"PgpKeysMissing"                     = "⚠ %d von %d Schlüsseln fehlen";

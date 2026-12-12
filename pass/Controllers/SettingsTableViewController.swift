@@ -116,17 +116,22 @@ class SettingsTableViewController: UITableViewController, UITabBarControllerDele
         }
     }
 
-    private func setPGPKeyTableViewCellDetailText() {
-        var label = "NotSet".localize()
-
-        let keyID = (try? PGPAgent.shared.getShortKeyID()) ?? []
-        if keyID.count == 1 {
-            label = keyID.first ?? ""
-        } else if keyID.count > 1 {
-            label = "Multiple"
-        }
-        if Defaults.isYubiKeyEnabled {
-            label += "+YubiKey"
+    /// For example "2 recipients · Token (NFC)", or a warning when a recipient's key is missing.
+    func setPGPKeyTableViewCellDetailText() {
+        let overview = PGPKeyOverview.make(
+            armoredPublicKeys: keychain.get(for: PGPKey.PUBLIC.getKeychainKey()),
+            storeURL: PasswordStore.shared.storeURL
+        )
+        let mode = (Defaults.isYubiKeyEnabled ? "PgpModeToken" : "PgpModeLocalKey").localize()
+        let label: String
+        if overview.keyCount == 0 {
+            label = "NotSet".localize()
+        } else if let recipients = overview.recipients, !overview.missingRecipients.isEmpty {
+            label = "PgpKeysMissing".localize(overview.missingRecipients.count, recipients.count)
+        } else if let recipients = overview.recipients, !recipients.isEmpty {
+            label = "PgpRecipientsSummary".localize(recipients.count, mode)
+        } else {
+            label = "PgpKeysSummary".localize(overview.keyCount, mode)
         }
         pgpKeyTableViewCell.detailTextLabel?.text = label
     }
@@ -168,7 +173,7 @@ class SettingsTableViewController: UITableViewController, UITabBarControllerDele
                 setPasscodeLock()
             }
         } else if cell == pgpKeyTableViewCell {
-            showPGPKeyActionSheet()
+            navigationController?.pushViewController(PGPKeysViewController(settings: self), animated: true)
         }
         tableView.deselectRow(at: indexPath, animated: true)
     }
@@ -181,83 +186,57 @@ class SettingsTableViewController: UITableViewController, UITabBarControllerDele
         UITableView.automaticDimension
     }
 
-    private var hasStoredPGPKeys: Bool {
-        keychain.contains(key: PGPKey.PUBLIC.getKeychainKey()) || keychain.contains(key: PGPKey.PRIVATE.getKeychainKey())
-    }
-
-    func showPGPKeyActionSheet() {
-        let optionMenu = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+    /// The ways to import a key, offered from the PGP key screen. An import screen is a segue of this
+    /// controller, so the PGP key screen is left first; it shows the result when opened again.
+    func showPGPKeyImportSheet(from presenter: UIViewController, sourceView: UIView) {
+        let startImport = { (segue: String) in
+            self.navigationController?.popToViewController(self, animated: false)
+            self.performSegue(withIdentifier: segue, sender: self)
+        }
+        let optionMenu = UIAlertController(title: "PgpImportKey".localize(), message: nil, preferredStyle: .actionSheet)
         optionMenu.addAction(
             UIAlertAction(title: PGPKeyURLImportTableViewController.menuLabel, style: .default) { _ in
-                self.performSegue(withIdentifier: "setPGPKeyByURLSegue", sender: self)
+                startImport("setPGPKeyByURLSegue")
             }
         )
         optionMenu.addAction(
             UIAlertAction(title: PGPKeyArmorImportTableViewController.menuLabel, style: .default) { _ in
-                self.performSegue(withIdentifier: "setPGPKeyByASCIISegue", sender: self)
+                startImport("setPGPKeyByASCIISegue")
             }
         )
         optionMenu.addAction(
             UIAlertAction(title: PGPKeyFileImportTableViewController.menuLabel, style: .default) { _ in
-                self.performSegue(withIdentifier: "setPGPKeyByFileSegue", sender: self)
+                startImport("setPGPKeyByFileSegue")
             }
         )
-        if StorePublicKeys.isAvailable(in: PasswordStore.shared.storeURL) {
-            let label = "ImportFromPasswordStore".localize()
-            optionMenu.addAction(
-                UIAlertAction(title: Defaults.pgpKeySource == .passwordStore ? "✓ \(label)" : label, style: .default) { _ in
-                    self.presentStorePublicKeys()
-                }
-            )
-        }
-
         if isReadyToUse() {
             optionMenu.addAction(
                 UIAlertAction(title: "\(Self.menuLabel) (\("Import".localize()))", style: .default) { _ in
+                    self.navigationController?.popToViewController(self, animated: true)
                     self.saveImportedKeys()
                 }
             )
         } else {
             optionMenu.addAction(
                 UIAlertAction(title: "\(Self.menuLabel) (\("Tips".localize()))", style: .default) { _ in
-                    let title = "Tips".localize()
                     let message = "PgpCopyPublicAndPrivateKeyToPass.".localize()
-                    Utils.alert(title: title, message: message, controller: self)
-                }
-            )
-        }
-
-        if YubiKitDeviceCapabilities.supportsISO7816NFCTags {
-            optionMenu.addAction(
-                UIAlertAction(title: Defaults.isYubiKeyEnabled ? "✓ YubiKey" : "YubiKey", style: .default) { _ in
-                    Defaults.isYubiKeyEnabled.toggle()
-                    self.setPGPKeyTableViewCellDetailText()
-                }
-            )
-        }
-
-        // Offer the removal also when no key source is set but keys are still around. The key source
-        // is gone after reinstalling the app while the keys survive in the keychain. Without this,
-        // there would be no way to get rid of keys which cannot be used anymore.
-        if Defaults.pgpKeySource != nil || hasStoredPGPKeys {
-            optionMenu.addAction(
-                UIAlertAction(title: "RemovePgpKeys".localize(), style: .destructive) { _ in
-                    let alert = UIAlertController.removeConfirmationAlert(title: "RemovePgpKeys".localize(), message: "") { _ in
-                        self.keychain.removeContent(for: PGPKey.PUBLIC.getKeychainKey())
-                        self.keychain.removeContent(for: PGPKey.PRIVATE.getKeychainKey())
-                        self.keychain.removeAllContent(withPrefix: Globals.pgpKeyPassphrase)
-                        PGPAgent.shared.uninitKeys()
-                        self.pgpKeyTableViewCell.detailTextLabel?.text = "NotSet".localize()
-                        Defaults.pgpKeySource = nil
-                    }
-                    self.present(alert, animated: true, completion: nil)
+                    Utils.alert(title: "Tips".localize(), message: message, controller: presenter)
                 }
             )
         }
         optionMenu.addAction(UIAlertAction.cancel())
-        optionMenu.popoverPresentationController?.sourceView = pgpKeyTableViewCell
-        optionMenu.popoverPresentationController?.sourceRect = pgpKeyTableViewCell.bounds
-        present(optionMenu, animated: true)
+        optionMenu.popoverPresentationController?.sourceView = sourceView
+        optionMenu.popoverPresentationController?.sourceRect = sourceView.bounds
+        presenter.present(optionMenu, animated: true)
+    }
+
+    func removePGPKeys() {
+        keychain.removeContent(for: PGPKey.PUBLIC.getKeychainKey())
+        keychain.removeContent(for: PGPKey.PRIVATE.getKeychainKey())
+        keychain.removeAllContent(withPrefix: Globals.pgpKeyPassphrase)
+        PGPAgent.shared.uninitKeys()
+        Defaults.pgpKeySource = nil
+        setPGPKeyTableViewCellDetailText()
     }
 
     func showPasscodeActionSheet() {

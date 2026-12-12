@@ -235,8 +235,11 @@
 		C0DE00000000000000000008 /* SSHKeyGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000007 /* SSHKeyGenerator.swift */; };
 		C0DE0000000000000000000A /* SSHKeyGeneratorTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000009 /* SSHKeyGeneratorTest.swift */; };
 		C0DE0000000000000000000C /* StorePublicKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000B /* StorePublicKeys.swift */; };
+		C0DE00000000000000000014 /* PGPKeyOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000013 /* PGPKeyOverview.swift */; };
 		C0DE0000000000000000000E /* StorePublicKeysTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000D /* StorePublicKeysTest.swift */; };
+		C0DE00000000000000000016 /* PGPKeyOverviewTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000015 /* PGPKeyOverviewTest.swift */; };
 		C0DE00000000000000000010 /* StorePublicKeysViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0000000000000000000F /* StorePublicKeysViewController.swift */; };
+		C0DE00000000000000000018 /* PGPKeysViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000017 /* PGPKeysViewController.swift */; };
 		C0DE00000000000000000012 /* PasswordStoreRecipientsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000011 /* PasswordStoreRecipientsTest.swift */; };
 /* End PBXBuildFile section */
 
@@ -553,8 +556,11 @@
 		C0DE00000000000000000007 /* SSHKeyGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGenerator.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000009 /* SSHKeyGeneratorTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyGeneratorTest.swift; sourceTree = "<group>"; };
 		C0DE0000000000000000000B /* StorePublicKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeys.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000013 /* PGPKeyOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPKeyOverview.swift; sourceTree = "<group>"; };
 		C0DE0000000000000000000D /* StorePublicKeysTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeysTest.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000015 /* PGPKeyOverviewTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPKeyOverviewTest.swift; sourceTree = "<group>"; };
 		C0DE0000000000000000000F /* StorePublicKeysViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePublicKeysViewController.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000017 /* PGPKeysViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPKeysViewController.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000011 /* PasswordStoreRecipientsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordStoreRecipientsTest.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -709,6 +715,7 @@
 				C0DE00000000000000000005 /* GPGMultiRecipientTest.swift */,
 				C0DE00000000000000000009 /* SSHKeyGeneratorTest.swift */,
 				C0DE0000000000000000000D /* StorePublicKeysTest.swift */,
+				C0DE00000000000000000015 /* PGPKeyOverviewTest.swift */,
 			);
 			path = Crypto;
 			sourceTree = "<group>";
@@ -797,6 +804,7 @@
 				C0DE00000000000000000001 /* GPGRecipients.swift */,
 				C0DE00000000000000000007 /* SSHKeyGenerator.swift */,
 				C0DE0000000000000000000B /* StorePublicKeys.swift */,
+				C0DE00000000000000000013 /* PGPKeyOverview.swift */,
 				30CCA91523258C380048CA51 /* PGPInterface.swift */,
 			);
 			path = Crypto;
@@ -1053,6 +1061,7 @@
 				DCD3C65D1EFB9BB400CBE842 /* SettingsSplitViewController.swift */,
 				DCAAF7441E2FA66800AB94BC /* SettingsTableViewController.swift */,
 				C0DE0000000000000000000F /* StorePublicKeysViewController.swift */,
+				C0DE00000000000000000017 /* PGPKeysViewController.swift */,
 				DC037CA91E4B8EAE00609409 /* SpecialThanksTableViewController.swift */,
 				DCC441531E916382008A90C4 /* SSHKeyArmorImportTableViewController.swift */,
 				30650E7023F82AF8005CCD5E /* SSHKeyFileImportTableViewController.swift */,
@@ -1663,6 +1672,7 @@
 				C0DE00000000000000000004 /* OpenPGPKeyPackets.swift in Sources */,
 				C0DE00000000000000000008 /* SSHKeyGenerator.swift in Sources */,
 				C0DE0000000000000000000C /* StorePublicKeys.swift in Sources */,
+				C0DE00000000000000000014 /* PGPKeyOverview.swift in Sources */,
 				C0DE00000000000000000002 /* GPGRecipients.swift in Sources */,
 				30697C3B21F63C990064FCAC /* String+Localization.swift in Sources */,
 				302E85612125ECC70031BA64 /* Parser.swift in Sources */,
@@ -1715,6 +1725,7 @@
 				C0DE00000000000000000006 /* GPGMultiRecipientTest.swift in Sources */,
 				C0DE0000000000000000000A /* SSHKeyGeneratorTest.swift in Sources */,
 				C0DE0000000000000000000E /* StorePublicKeysTest.swift in Sources */,
+				C0DE00000000000000000016 /* PGPKeyOverviewTest.swift in Sources */,
 				8A4716692F5EF56900C7A64D /* AppKeychainTest.swift in Sources */,
 				30695E2524FAEF2600C9D46E /* GitCredentialTest.swift in Sources */,
 				30BAC8C622E3BAAF00438475 /* TestBase.swift in Sources */,
@@ -1781,6 +1792,7 @@
 				DC5F385B1E56AADB00C69ACA /* PGPKeyArmorImportTableViewController.swift in Sources */,
 				DCAAF7451E2FA66800AB94BC /* SettingsTableViewController.swift in Sources */,
 				C0DE00000000000000000010 /* StorePublicKeysViewController.swift in Sources */,
+				C0DE00000000000000000018 /* PGPKeysViewController.swift in Sources */,
 				DCFB77A71E502DF9008DE471 /* EditPasswordTableViewController.swift in Sources */,
 				DCA0499A1E335CC800522E8F /* GitRepositorySettingsTableViewController.swift in Sources */,
 				DCDDEAB31E4896BF00F68193 /* PasswordDetailTitleTableViewCell.swift in Sources */,
